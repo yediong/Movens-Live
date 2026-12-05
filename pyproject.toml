@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "movens-live"
+version = "0.1.0"
+description = "Humanoid full-duplex interaction with concurrent speech and whole-body motion"
+requires-python = ">=3.10,<3.13"
+readme = "README.md"
+license = "Apache-2.0"
+dependencies = [
+  "torch==2.7.0", "torchvision==0.22.0", "torchaudio==2.7.0",
+  "transformers==4.57.0", "diffusers==0.37.0", "accelerate==1.7.0",
+  "numpy==1.26.4", "safetensors>=0.5.3", "pydantic==2.10.6",
+  "tyro==0.9.32", "einops==0.8.1", "einx==0.3.0", "peft==0.17.1",
+  "qwen-vl-utils==0.0.14", "soundfile>=0.12", "librosa>=0.10.2",
+  "av==16.0.1", "pillow>=10", "tqdm>=4.67", "rich>=13",
+  "python-dotenv>=1", "wandb>=0.20", "scipy>=1.11", "zstandard>=0.23"
+]
+
+[project.optional-dependencies]
+render = ["mujoco>=3.2,<4", "imageio[ffmpeg]>=2.34"]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.setuptools.packages.find]
+include = ["movens_live*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please cite the Movens-Live paper when using this code."
+title: "Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion"
+type: software
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/yediong/Movens-Live"
+authors:
+  - family-names: Ye
+    given-names: Tinghong
+  - family-names: Bu
+    given-names: Wendong
+  - family-names: Pang
+    given-names: Xinglei
+  - family-names: Li
+    given-names: Zekai
+  - family-names: Long
+    given-names: Yujin
+  - family-names: Liu
+    given-names: Zhiyuan
+  - family-names: Ma
+    given-names: Tao
+  - family-names: Li
+    given-names: Juncheng
+  - family-names: Xiao
+    given-names: Jun
+  - family-names: Zhuang
+    given-names: Yueting
+  - family-names: Tang
+    given-names: Siliang

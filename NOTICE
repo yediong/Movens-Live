@@ -1,0 +1,14 @@
+Movens-Live
+Copyright 2026 Movens-Live authors.
+
+The motion generator and parts of the training utilities are adapted from
+Psi0 (https://github.com/physical-superintelligence-lab/Psi0),
+Copyright 2026 PSI-lab, USC, licensed under Apache-2.0.
+These components have been modified for full-duplex speech and motion.
+
+The incremental speech decoder is adapted from Qwen2.5-Omni
+(https://github.com/QwenLM/Qwen2.5-Omni), commit
+d8a31ca56c0456b6edfcbcbf4bdbb6ae2200ef42,
+Copyright 2025 Qwen Team / HuggingFace Inc., licensed under Apache-2.0.
+
+Pretrained weights and external robot assets retain their own licenses.
