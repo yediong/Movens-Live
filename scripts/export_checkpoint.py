@@ -14,7 +14,7 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     config = json.loads((Path(args.run) / "run_config.json").read_text())
-    config["train"].update(resume_from_checkpoint=None, initial_checkpoint=None, output_dir="runs")
+    config["train"]["output_dir"] = "runs"
     config["data"]["prepared_root"] = "data/prepared"
     config["model"]["model_name_or_path"] = "Qwen/Qwen2.5-Omni-3B"
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")

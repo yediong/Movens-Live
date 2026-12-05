@@ -4,7 +4,7 @@
   "auto_tag_run": false,
   "eval": false,
   "debug": false,
-  "timestamp": "train",
+  "timestamp": null,
   "log": {
     "logging_dir": "logs",
     "report_to": null,
@@ -15,17 +15,13 @@
     "entity": null,
     "group": null,
     "id": null,
-    "name": null,
-    "resume": "allow"
+    "name": null
   },
   "train": {
     "num_workers": 8,
     "val_num_workers": 2,
     "overfit_single_batch": false,
     "name": "full_duplex",
-    "resume_from_checkpoint": null,
-    "resume_load_full_state": false,
-    "skip_resumed_steps": false,
     "lora": false,
     "output_dir": "runs",
     "gradient_accumulation_steps": 1,
@@ -82,7 +78,6 @@
     "speech_qa_warmup_updates": 40,
     "speech_reply_positive_weight": 8.0,
     "stage": 0,
-    "stage1_checkpoint": null,
     "stage2_source_batch_size": 16,
     "stage2_motion_fraction": 0.7,
     "stage2_transition_fraction": 0.2,

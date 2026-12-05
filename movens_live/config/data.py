@@ -3,7 +3,6 @@ from movens_live.config.config import DataConfig
 
 
 class SessionDataConfig(DataConfig):
-    motion_only: bool = False
     prepared_root: str = ""
     speech_visual_qa_enabled: bool = False
     task_name: str = "audio_command_text"
@@ -14,4 +13,4 @@ class SessionDataConfig(DataConfig):
     def __call__(self, split="train", transform_kwargs=None, **kwargs):
         from movens_live.data.prepared import PreparedSessions
 
-        return PreparedSessions(self.prepared_root, split, motion_only=self.motion_only)
+        return PreparedSessions(self.prepared_root, split)

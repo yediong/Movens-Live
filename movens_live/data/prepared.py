@@ -7,8 +7,7 @@ from torch.utils.data import Dataset
 class PreparedSessions(Dataset):
     """Ordered full sessions with dense motion targets and 0.4 s AV packets."""
 
-    def __init__(self, root, split, motion_only=False):
-        self.motion_only = motion_only and split == "train"
+    def __init__(self, root, split):
         self.root = Path(root)
         self.rows = [
             json.loads(line)
@@ -25,10 +24,6 @@ class PreparedSessions(Dataset):
             self.root / self.rows[index]["path"], map_location="cpu", weights_only=False, mmap=True
         )
 
-        if self.motion_only:
-            from movens_live.training.motion_finetune import weight_listening
-
-            source = weight_listening(source)
         return source
 
     def estimated_stream_steps(self, index):

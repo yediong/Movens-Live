@@ -391,7 +391,6 @@ class ObservationProjection(nn.Module):
         self._n_cams = n_cams
         self._share_cam_features = False
         early_fusion = False
-        text_dim = 768
         self.token_fusion = token_fusion
         if self._share_cam_features:
             ...

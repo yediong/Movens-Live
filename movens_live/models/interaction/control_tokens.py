@@ -281,13 +281,13 @@ def enable_packet_write(model):
         finally:
             if self.control_token_arm == "C":
                 self.vlm_model._movens_pending_control_token_ids = None
-        row = dict(
+        dict(
             before=cache.token_count,
             after=result.kv_cache.token_count,
             deferred_state_ids=list(deferred),
         )
         if self.control_token_arm == "B":
-            row = append_predicted_state(self, result, kwargs["update_semantic_cache"])
+            append_predicted_state(self, result, kwargs["update_semantic_cache"])
         selected = result.control_logits.detach().argmax(-1)
         token_ids = torch.tensor(self.control_token_ids, device=selected.device)[selected]
         next_pending = []

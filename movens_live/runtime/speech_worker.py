@@ -288,9 +288,7 @@ class SpeechWorker:
             pcm_releases=releases,
             playback_buffer_seconds=self.config.playback_buffer_seconds,
         )
-        print(
-            f"[speech] {record['text']!r}: {len(audio) / 24000:.2f}s -> {path}", flush=True
-        )
+        print(f"[speech] {record['text']!r}: {len(audio) / 24000:.2f}s -> {path}", flush=True)
         return record
 
     def finish(self, *, allow_incomplete=False):

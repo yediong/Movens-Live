@@ -15,8 +15,6 @@ def evaluate_speech_semantics(
 ) -> dict:
     totals = torch.zeros(9, device=accelerator.device, dtype=torch.float64)
     indices = validation_indices(len(dataset), budget)
-    body_totals = None
-    body_names = None
     for index in indices[accelerator.process_index :: accelerator.num_processes]:
         source = dataset[index]
 

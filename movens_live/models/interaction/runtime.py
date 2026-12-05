@@ -228,7 +228,6 @@ def trainer_architecture(spec):
             "init_models",
             "prepare",
             "_build_movens_checkpoint_contract",
-            "resume_from_checkpoint",
             "log",
             "evaluate",
         )
@@ -244,10 +243,10 @@ def trainer_architecture(spec):
         install_token_rows(self.model, arm="C")
         self._architecture = ArchitectureRuntime(self.model, spec)
         runtimes.append(self._architecture)
-        if self.train_cfg.initial_checkpoint:
+        if self.cfg.eval and self.cfg.evaluation_checkpoint:
             from movens_live.checkpoint import load_delta
 
-            load_delta(self.model, self.train_cfg.initial_checkpoint)
+            load_delta(self.model, self.cfg.evaluation_checkpoint)
 
     def contract(self, *args, **kwargs):
         result = dict(originals["_build_movens_checkpoint_contract"](self, *args, **kwargs))
@@ -294,9 +293,6 @@ def trainer_architecture(spec):
                         {ARCH_KEY: self._architecture.contract}, allow_val_change=False
                     )
         return result
-
-    def resume(self):
-        return originals["resume_from_checkpoint"](self)
 
     def log(self, metrics, start_time=None):
         model = self.accelerator.unwrap_model(self.model)
@@ -348,7 +344,6 @@ def trainer_architecture(spec):
         "init_models": initialize,
         "prepare": prepare,
         "_build_movens_checkpoint_contract": contract,
-        "resume_from_checkpoint": resume,
         "log": log,
         "evaluate": evaluate,
     }.items():

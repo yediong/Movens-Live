@@ -6,8 +6,6 @@ from movens_live.config.transform import DataTransform
 
 
 class TrainingConfig(TrainConfig):
-    motion_only: bool = False
-    initial_checkpoint: str | None = None
     speech_generated_history_probability: float = 0.0
     speech_generated_history_warmup_steps: int = 12500
     speech_generated_history_ramp_steps: int = 37500
@@ -17,7 +15,6 @@ class TrainingConfig(TrainConfig):
     speech_qa_warmup_updates: int = 40
     speech_reply_positive_weight: float = 8.0
     stage: int = 0
-    stage1_checkpoint: str | None = None
     stage2_source_batch_size: int = 16
     stage2_motion_fraction: float = 0.7
     stage2_transition_fraction: float = 0.2

@@ -29,8 +29,7 @@ def main():
         config = load_config(Path(args.checkpoint) / "config.json")
         config.eval = True
         config.data.prepared_root = args.data
-        config.train.initial_checkpoint = args.checkpoint
-        config.train.resume_from_checkpoint = None
+        config.evaluation_checkpoint = args.checkpoint
         config.train.output_dir = args.output
         config.train.val_num_batches = args.batches
         config.train.train_batch_size = 1

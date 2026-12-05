@@ -578,7 +578,7 @@ class FlowMatchingTrainer(Trainer):
     def save_checkpoint(self, global_step: int) -> str | None:
         save_dir = os.path.join(self.project_dir, "checkpoints")
         os.makedirs(save_dir, exist_ok=True)
-        ckpt_dir = os.path.join(save_dir, f"ckpt_{global_step}")
+        os.path.join(save_dir, f"ckpt_{global_step}")
         return super().save_checkpoint(global_step)
 
     @staticmethod

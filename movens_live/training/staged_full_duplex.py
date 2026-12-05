@@ -3,7 +3,6 @@ import hashlib
 import math
 import time
 from collections import OrderedDict
-from pathlib import Path
 import torch
 import torch.distributed as dist
 import torch.nn.functional as F
@@ -34,13 +33,6 @@ def stage_recipe(cfg):
         if single_pass_enabled(cfg):
             recipe.update(version=2, sampling="single_pass", source_rng="index_seed_v1")
     return recipe
-
-
-def validate_resume_recipe(manifest, cfg):
-    if manifest.get("stage_recipe", {}) != stage_recipe(cfg):
-        raise ValueError(
-            "Full-state resume cannot change stage or stage-2 sampling. For stage 1 -> 2 use stage1_checkpoint (fresh optimizer)."
-        )
 
 
 def semantic_steps_with_audio_bounds(source, *, semantic_only=True):
@@ -143,54 +135,6 @@ def configure_stage(trainer):
         for p in model.vlm_model.parameters():
             if p.requires_grad:
                 p.data = p.data.float()
-    if stage == 0:
-        return
-    if stage == 1:
-        for name, p in model.named_parameters():
-            p.requires_grad_(
-                p.requires_grad
-                and name.startswith(
-                    ("vlm_model.", "control_head.", "instruction_recency_embedding.")
-                )
-            )
-    else:
-        for name, p in model.named_parameters():
-            p.requires_grad_(
-                not name.startswith(
-                    ("vlm_model.", "control_head.", "instruction_recency_embedding.")
-                )
-            )
-        model.configure_streaming_qwen_train_mode(trainable_last_layers=0, train_final_norm=False)
-        if cfg.stage1_checkpoint and (not cfg.resume_from_checkpoint):
-            import json
-            from safetensors.torch import load_file
-
-            path = Path(cfg.stage1_checkpoint).expanduser().resolve()
-            marker = json.loads((path / "full_duplex_source_boundary.json").read_text())
-            if marker.get("training_stage") != 1:
-                raise ValueError(
-                    "Stage 2 initialization must use a stage-1 checkpoint, not a joint/action checkpoint"
-                )
-            manifest = json.loads((path / "movens_fused_delta_manifest.json").read_text())
-            saved, active = (
-                dict(manifest["contract"]),
-                dict(trainer._movens_checkpoint_contract()),
-            )
-            for key in ("train_microbatch_per_gpu", "effective_sources_per_gpu"):
-                saved.pop(key, None)
-                active.pop(key, None)
-            if saved != active:
-                differing = sorted(
-                    (k for k in saved.keys() | active.keys() if saved.get(k) != active.get(k))
-                )
-                raise ValueError(f"Stage-1/2 contracts differ beyond batch/stage: {differing}")
-            state = load_file(str(path / "model.safetensors"))
-            expected = trainer._movens_delta_keys(model)
-            if set(state) != expected:
-                raise ValueError("Stage 1 delta keys differ from stage 2 model")
-            model.load_state_dict(state, strict=False)
-        elif not cfg.resume_from_checkpoint:
-            raise ValueError("Fresh stage 2 requires stage1_checkpoint")
 
 
 def action_stratum(step) -> int:

@@ -13,6 +13,7 @@ dependencies = [
   "torch==2.7.0", "torchvision==0.22.0", "torchaudio==2.7.0",
   "transformers==4.57.0", "diffusers==0.37.0", "accelerate==1.7.0",
   "numpy==1.26.4", "safetensors>=0.5.3", "pydantic==2.10.6",
+  "huggingface-hub[cli]==0.35.3",
   "tyro==0.9.32", "einops==0.8.1", "einx==0.3.0", "peft==0.17.1",
   "qwen-vl-utils==0.0.14", "soundfile>=0.12", "librosa>=0.10.2",
   "av==16.0.1", "pillow>=10", "tqdm>=4.67", "rich>=13",

@@ -4,20 +4,26 @@
 
 Causal audiovisual input drives concurrent speech and 50 Hz whole-body motion. The model shares a frozen Qwen2.5-Omni prefix, uses separate motion and speech tails with gated cross-attention, and writes predicted behavior tokens back into the stream.
 
-## Install
+## Environment
 
-Linux, Python 3.10, CUDA 12.6 and an NVIDIA GPU with BF16 support.
+Linux x86_64, Python 3.10, CUDA 12.6 and an Ampere or newer NVIDIA GPU. Training was checked on A800 80 GB GPUs. The supplied configuration uses eight GPUs; memory use depends on session length and batch size.
+
+Building FlashAttention from source also requires the CUDA toolkit (`nvcc`) and a C++ compiler. The Python environment uses PyTorch 2.7.0, Transformers 4.57.0, Diffusers 0.37.0 and FlashAttention 2.7.4.post1.
 
 ```bash
 git clone https://github.com/yediong/Movens-Live.git
 cd Movens-Live
-pip install torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 --index-url https://download.pytorch.org/whl/cu126
-pip install -e '.[render]'
-pip install flash-attn==2.7.4.post1 --no-build-isolation
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip 'setuptools>=77' wheel packaging ninja psutil
+python -m pip install torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 --index-url https://download.pytorch.org/whl/cu126
+python -m pip install -e '.[render]'
+MAX_JOBS=4 python -m pip install flash-attn==2.7.4.post1 --no-build-isolation
 hf download Qwen/Qwen2.5-Omni-3B --local-dir checkpoints/Qwen2.5-Omni-3B
+hf download Tinghong-Ye66/Movens-Live --local-dir checkpoints/Movens-Live
 ```
 
-The Movens-Live checkpoint is being prepared for Hugging Face. Its directory contains `model.safetensors`, `config.json` and `initial_state.npy`; frozen backbone weights are loaded separately. Dataset and Movens-Duplex benchmark releases will follow.
+The Movens-Live download is needed for inference and evaluation. Training initializes from Qwen2.5-Omni-3B and creates new task-specific weights. Dataset and Movens-Duplex benchmark assets will be released separately.
 
 ## Inference
 
@@ -38,22 +44,19 @@ Outputs: `motion.npy` (50 Hz, 29 joints + root xyz + quaternion wxyz), `speech.w
 torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 
-python train.py --config configs/train.json --data data/prepared \
-  --init checkpoints/Movens-Live --backbone checkpoints/Qwen2.5-Omni-3B
-
 python evaluate.py validation --checkpoint checkpoints/Movens-Live \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 
 python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
-`--init` starts with checkpoint weights and a fresh optimizer; `--resume` restores a training checkpoint including optimizer, scheduler and random states. Saves occur at completed session boundaries. The motion-only continuation recipe is `configs/finetune_motion.json`; average its action head with the parent using `scripts/average_motion.py --fraction 0.75`. The prepared-session format is specified in [`docs/data.md`](docs/data.md).
+Training starts at step 0 with a new optimizer. Saves occur at completed session boundaries under `runs/`; the run directory contains its configuration and checkpoints. The prepared-session format is specified in [`docs/data.md`](docs/data.md).
 
 Validation reports native losses and interaction decisions. Trajectory evaluation reports physical joint, root, velocity and acceleration errors on equal-length, aligned sequences. These diagnostics are separate from the paper's Movens-Duplex tables.
 
 ## Render
 
-Use the 29-DoF G1 assets from [Unitree MuJoCo](https://github.com/unitreerobotics/unitree_mujoco).
+Use the 29-DoF G1 assets from [Unitree MuJoCo](https://github.com/unitreerobotics/unitree_mujoco). Headless rendering requires EGL/OpenGL libraries; on Ubuntu install them with `sudo apt-get install libegl1 libopengl0`. The render extra supplies MuJoCo and FFmpeg.
 
 ```bash
 git clone https://github.com/unitreerobotics/unitree_mujoco.git assets/unitree_mujoco

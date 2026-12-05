@@ -21,7 +21,6 @@ class WandbConfig(BaseModel):
     group: str | None = None
     id: str | None = None
     name: str | None = None
-    resume: str = "allow"
 
     def model_post_init(self, __context: Any) -> None:
         if self.entity is None:
@@ -44,9 +43,6 @@ class TrainConfig(BaseModel):
     val_num_workers: int | None = None
     overfit_single_batch: bool = False
     name: str = "human3d"
-    resume_from_checkpoint: str | None = None
-    resume_load_full_state: bool = False
-    skip_resumed_steps: bool = False
     lora: bool = False
     output_dir: str = ".runs"
     gradient_accumulation_steps: int = 1
@@ -148,6 +144,7 @@ class LaunchConfig(BaseModel):
     seed: int | None = None
     auto_tag_run: bool = False
     eval: bool = False
+    evaluation_checkpoint: str | None = None
     debug: bool = False
     timestamp: str | None = None
     log: LoggingConfig
@@ -165,28 +162,5 @@ class LaunchConfig(BaseModel):
                 'Timestamp must be provided for multi-node training, eg., --timestamp=$(date +"%y%m%d%H%M")'
             )
 
-        def extract_timestamp(folder_name):
-            parts = folder_name.split(".")
-            return parts[-1] if len(parts) > 1 else ""
-
-        if self.train.resume_from_checkpoint == "latest":
-            auto_resume_success = False
-            trainer_dir = os.path.join(self.train.output_dir, self.train.name)
-            if os.path.exists(trainer_dir):
-                runs = dict(
-                    sorted(
-                        {
-                            extract_timestamp(f): os.path.join(trainer_dir, f)
-                            for f in os.listdir(trainer_dir)
-                        }.items(),
-                        reverse=True,
-                    )
-                )
-                if self.timestamp is not None and self.timestamp in runs:
-                    print(f"Will resume latest run with specified timestamp: {self.timestamp}")
-                    self.train.resume_from_checkpoint = runs[self.timestamp]
-                    auto_resume_success = True
-            if not auto_resume_success:
-                self.train.resume_from_checkpoint = None
         if self.timestamp is None:
             self.timestamp = datetime.datetime.now().strftime("%y%m%d%H%M")

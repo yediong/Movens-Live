@@ -8,7 +8,6 @@ import collections
 import itertools
 from contextlib import ExitStack
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 import torch
 import torch.distributed as dist
@@ -1540,20 +1539,6 @@ class FullDuplexTrainer(FlowMatchingTrainer):
             total_groups=sampler.usable_size // sampler.group_size,
         )
 
-    def _restore_stage2_data_cursor(self, saved):
-        active = self._stage2_data_cursor()
-        if not isinstance(saved, dict) or any(
-            (saved.get(k) != v for (k, v) in active.items() if k != "completed_groups")
-        ):
-            raise RuntimeError(
-                "Single-pass resume requires the same saved source order/seed/world/pool"
-            )
-        completed = saved.get("completed_groups")
-        if not isinstance(completed, int) or not 0 <= completed <= active["total_groups"]:
-            raise RuntimeError("Invalid single-pass source cursor")
-        self._stage2_completed_groups = completed
-        self.train_sampler.completed_groups = completed
-
     def finalize(self):
         cpu_prefetch = getattr(self, "_full_duplex_eval_prefetch", None)
         if cpu_prefetch is not None:
@@ -1633,9 +1618,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
     def _register_movens_delta_checkpoint_hooks(self, accelerator) -> None:
         if bool(getattr(self, "_movens_checkpoint_hooks_registered", False)):
             return
-        if not hasattr(accelerator, "register_save_state_pre_hook") or not hasattr(
-            accelerator, "register_load_state_pre_hook"
-        ):
+        if not hasattr(accelerator, "register_save_state_pre_hook"):
             raise RuntimeError(
                 "Installed Accelerate does not support state pre-hooks required for compact Movens-Live checkpoints"
             )
@@ -1694,46 +1677,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
                         indent=2,
                     )
 
-        def load_delta(models, input_dir) -> None:
-            if len(models) != 1:
-                raise RuntimeError("Movens-Live compact resume expects exactly one model")
-            wrapped = models.pop()
-            unwrapped = accelerator.unwrap_model(wrapped)
-            if not isinstance(unwrapped, MotionBranch):
-                raise TypeError(f"Expected MotionBranch, got {type(unwrapped).__name__}")
-            from safetensors.torch import load_file
-
-            delta_path = os.path.join(input_dir, "model.safetensors")
-            manifest_path = os.path.join(input_dir, "movens_fused_delta_manifest.json")
-            if not os.path.isfile(delta_path) or not os.path.isfile(manifest_path):
-                raise FileNotFoundError(
-                    "Movens-Live checkpoint is missing model.safetensors or movens_fused_delta_manifest.json"
-                )
-            with open(manifest_path, "r", encoding="utf-8") as handle:
-                manifest = json.load(handle)
-            from movens_live.training.staged_full_duplex import validate_resume_recipe
-
-            validate_resume_recipe(manifest, self.train_cfg)
-            if manifest.get("format") != "movens_qwen_serial_delta_v1":
-                raise RuntimeError(
-                    f"Unsupported Movens-Live delta format: {manifest.get('format')}"
-                )
-            if manifest.get("contract") != self._movens_checkpoint_contract():
-                raise RuntimeError(
-                    "Movens-Live delta contract differs from the active base/prompt/data/model/batch configuration"
-                )
-            delta = load_file(delta_path, device="cpu")
-            expected = self._movens_delta_keys(unwrapped)
-            if set(delta) != expected:
-                raise RuntimeError(
-                    f"Movens-Live delta/config mismatch: missing={sorted(expected.difference(delta))} unexpected={sorted(set(delta).difference(expected))}"
-                )
-            (_, unexpected) = unwrapped.load_state_dict(delta, strict=False)
-            if unexpected:
-                raise RuntimeError(f"Unexpected Movens-Live delta keys: {list(unexpected)}")
-
         accelerator.register_save_state_pre_hook(save_delta)
-        accelerator.register_load_state_pre_hook(load_delta)
         self._movens_checkpoint_hooks_registered = True
 
     @property
@@ -1864,7 +1808,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
         require_duration_boundary: bool,
         context: str,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None:
-        semantics_version = int(24)
+        int(24)
         if 24 not in {18, 19, 20, 21, 22, 23, 24}:
             return None
         missing = [
@@ -2590,7 +2534,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
                 )
         packed = self._pack_stream_batch(steps) if packed_batch is None else packed_batch
         active_train_cfg = getattr(getattr(self, "cfg", None), "train", None)
-        semantics_version = int(24)
+        int(24)
         actions = packed["actions"]
         action_mask = packed["actions_mask"]
         if actions is None or action_mask is None:
@@ -3144,10 +3088,6 @@ class FullDuplexTrainer(FlowMatchingTrainer):
         if int(self.train_cfg.gradient_accumulation_steps) != 1:
             raise ValueError(
                 "Window-step full-duplex training requires gradient_accumulation_steps=1"
-            )
-        if bool(getattr(self.train_cfg, "skip_resumed_steps", False)):
-            raise ValueError(
-                "skip_resumed_steps cannot reconstruct an in-source KV cache. Resume full-duplex training only from a source-boundary checkpoint."
             )
         if int(getattr(self.train_cfg, "tbptt_unroll_steps", 0)) != 0:
             raise ValueError(
@@ -4431,160 +4371,6 @@ class FullDuplexTrainer(FlowMatchingTrainer):
 
     def _prepare_best_checkpoint_for_publish(self, checkpoint_dir: str, global_step: int) -> None:
         self._write_full_duplex_boundary_marker(checkpoint_dir, global_step=global_step)
-
-    def resume_from_checkpoint(self) -> tuple[int, str | None]:
-        (initial_global_step, load_path) = super().resume_from_checkpoint()
-        if os.environ.get("MOVENS_FUSED_ADAMW", "0") == "1":
-            from movens_live.training.sharded_adamw import local_adam
-
-            optimizer = local_adam(self.optimizer)
-            exposed = getattr(self.optimizer, "optimizer", self.optimizer)
-            for group in exposed.param_groups:
-                group.update(fused=True, foreach=False)
-            if not isinstance(optimizer, torch.optim.AdamW):
-                raise TypeError("MOVENS_FUSED_ADAMW requires the existing AdamW optimizer")
-            for group in optimizer.param_groups:
-                group.update(fused=True, foreach=False)
-                for parameter in group["params"]:
-                    state = optimizer.state.get(parameter, {})
-                    if isinstance(state.get("step"), torch.Tensor):
-                        state["step"] = state["step"].to(parameter.device)
-            optimizer.defaults.update(fused=True, foreach=False)
-            optimizer._step_supports_amp_scaling = True
-        if initial_global_step > 0 and load_path is not None:
-            if not bool(self.train_cfg.resume_load_full_state):
-                manifest_path = os.path.join(load_path, "movens_fused_delta_manifest.json")
-                if not os.path.isfile(manifest_path):
-                    raise RuntimeError(
-                        "Weights-only Movens-Live initialization requires movens_fused_delta_manifest.json"
-                    )
-                with open(manifest_path, "r", encoding="utf-8") as handle:
-                    manifest = json.load(handle)
-                saved_contract = manifest.get("contract")
-                exact_contract = saved_contract == self._movens_checkpoint_contract()
-                legacy_v11_init = False
-                if manifest.get("format") != "movens_qwen_serial_delta_v1" or not (
-                    exact_contract or legacy_v11_init
-                ):
-                    raise RuntimeError(
-                        "Weights-only Movens-Live delta/train-infer contract mismatch"
-                    )
-                overwatch.warning(
-                    "Full-duplex weights-only loading is initialization, not resume: optimizer, scheduler, flow RNG and global_step all restart from 0."
-                )
-                return (0, load_path)
-            marker_path = os.path.join(load_path, "full_duplex_source_boundary.json")
-            if not os.path.isfile(marker_path):
-                raise RuntimeError(
-                    "Refusing full-state resume from a legacy full-duplex checkpoint without the continuous-cache boundary marker. Use weights-only initialization for a new Movens-Live run."
-                )
-            with open(marker_path, "r", encoding="utf-8") as handle:
-                marker = json.load(handle)
-            expected_semantics = int(24)
-            if int(marker.get("full_duplex_semantics_version", 0)) != expected_semantics:
-                raise RuntimeError(
-                    f"Refusing full-state resume from a checkpoint whose full-duplex semantics version differs from the active version {expected_semantics}."
-                )
-            if marker.get("architecture") != "movens_qwen_native_kv_serial_control":
-                raise RuntimeError("Refusing full-state resume from a non-Movens-Live checkpoint")
-            if marker.get("train_infer_contract") != self._movens_checkpoint_contract():
-                raise RuntimeError(
-                    "Refusing full-state resume with a different Movens-Live base/prompt/data/model/batch contract"
-                )
-            if not bool(marker.get("source_group_complete", False)):
-                raise RuntimeError(
-                    "Refusing full-state resume outside a complete source-group boundary"
-                )
-            if int(marker.get("qwen_kv_gradient_horizon_windows", -1)) != int(
-                self.train_cfg.qwen_kv_gradient_horizon_windows
-            ):
-                raise RuntimeError(
-                    "Refusing full-state resume with a different Qwen KV gradient horizon"
-                )
-            if int(marker.get("source_accumulation_groups", -1)) != int(
-                self.train_cfg.source_accumulation_groups
-            ):
-                raise RuntimeError(
-                    "Refusing full-state resume with a different effective source accumulation geometry"
-                )
-            saved_control_lr_multiplier = float(marker.get("control_head_lr_multiplier", 1.0))
-            active_control_lr_multiplier = float(
-                getattr(self.train_cfg, "control_head_lr_multiplier", 1.0)
-            )
-            if not math.isclose(
-                saved_control_lr_multiplier,
-                active_control_lr_multiplier,
-                rel_tol=0.0,
-                abs_tol=1e-12,
-            ):
-                raise RuntimeError(
-                    "Refusing full-state resume with a different control-head optimizer LR multiplier"
-                )
-            current_data = _active_continuous_data_contract_identity()
-            if marker.get("continuous_audio_data_contract") != current_data:
-                raise RuntimeError(
-                    "Refusing full-state resume from a checkpoint trained with different or unrecorded continuous-background data."
-                )
-            if self.single_pass_training:
-                self._restore_stage2_data_cursor(marker.get("stage2_data_cursor"))
-                overwatch.info(
-                    "Stage 2 resumes the next unread source pool with deterministic per-source augmentation."
-                )
-            else:
-                from movens_live.training.source_cursor import restore_checkpoint_cursor
-
-                if restore_checkpoint_cursor(self, marker, load_path):
-                    cursor = self._source_cursor
-                    overwatch.info(
-                        f"Committed data cursor restored: epoch={cursor.epoch} next_global_source_offset={cursor.completed * cursor.sampler.group_size}; audited_coverage_repair={self._source_cursor_migration}"
-                    )
-                    if self._source_cursor_migration:
-                        if marker.get("boundary_reason") != "natural_source_end":
-                            raise RuntimeError("Coverage repair needs a natural source boundary")
-                        self._at_source_group_boundary = True
-                        self._last_source_group_complete = True
-                        self._last_boundary_reason = "natural_source_end"
-                        self._last_cache_state = "empty_source_boundary"
-                        self.global_step = initial_global_step
-                        self.save_checkpoint(initial_global_step)
-                        overwatch.info(
-                            "Repaired source cursor persisted before the first new update."
-                        )
-                else:
-                    overwatch.warning(
-                        "Full-duplex full-state resume is cache-safe at a complete source boundary, but the exact DataLoader worker RNG cursor is not serialized."
-                    )
-        self._movens_source_accumulation_index = 0
-        verify_dir = os.environ.get("MOVENS_ZERO1_VERIFY_SAVE_DIR")
-        if verify_dir and (not (Path(verify_dir) / "verified.json").is_file()):
-            self.accelerator.save_state(verify_dir)
-            self.accelerator.wait_for_everyone()
-            if self.accelerator.is_main_process:
-                from movens_live.checkpoint_mirror import atomic_json
-
-                atomic_json(
-                    Path(verify_dir) / "verified.json",
-                    dict(step=initial_global_step, state="save_verified_before_training"),
-                )
-            self.accelerator.wait_for_everyone()
-        hold_path = os.environ.get("MOVENS_STARTUP_AUDIT_HOLD")
-        if hold_path and (not (Path(hold_path) / "RELEASE").exists()):
-            from movens_live.checkpoint_mirror import atomic_json
-
-            hold = Path(hold_path)
-            hold.mkdir(parents=True, exist_ok=True)
-            atomic_json(
-                hold / f"rank-{self.accelerator.process_index}.json",
-                dict(step=initial_global_step, state="empty_cache_startup_audit_hold"),
-            )
-            deadline = time.monotonic() + 900
-            while not (hold / "RELEASE").exists():
-                if time.monotonic() > deadline:
-                    raise RuntimeError(
-                        "Startup audit hold timed out; complete checkpoint preserved"
-                    )
-                time.sleep(0.25)
-        return (initial_global_step, load_path)
 
     def prefetch_evaluation(self, target_step: int | None = None) -> bool:
         del target_step

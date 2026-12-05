@@ -127,18 +127,6 @@ def _initialize_accelerator(trainer: Trainer) -> Accelerator:
             wandb_config["dir"] = os.path.abspath(os.path.expanduser(trainer.project_dir))
             wandb_config["group"] = wandb_config.get("group") or trainer.cfg.train.name
             project = wandb_config.pop("project", "default")
-            if (
-                trainer.cfg.train.resume_from_checkpoint is not None
-                and trainer.cfg.wandb.resume != "never"
-            ):
-                run_id = wandb_config.get("id") or getattr(trainer.cfg.wandb, "id", None)
-                if not run_id:
-                    run_dir = os.path.join(*trainer.cfg.train.resume_from_checkpoint.split("/")[:3])
-                    if os.path.exists(os.path.join(run_dir, "run_config.json")):
-                        with open(os.path.join(run_dir, "run_config.json")) as f:
-                            run_id = (json.load(f).get("wandb") or {}).get("id")
-                            overwatch.info(f"resume wandb with run id: {run_id}")
-                        wandb_config["id"] = run_id
             accelerator.init_trackers(project, tracker_config, {"wandb": wandb_config})
             for tracker in accelerator.trackers:
                 if tracker.name == "wandb":
@@ -253,16 +241,9 @@ def _train(config: LaunchConfig):
         overwatch.info(
             f"Rank-specific training RNG seed: base={config.seed} process_index={accelerator.process_index}"
         )
-    overwatch.info("Resume checkpoint state ...")
-    resume_start = time.time()
-    global_step = initial_global_step = trainer.resume_from_checkpoint()[0]
-    overwatch.info(f"Resume state took {time.time() - resume_start:.1f}s")
+    global_step = initial_global_step = 0
     single_pass = bool(getattr(trainer, "single_pass_training", False))
-    epoch_start = (
-        0
-        if single_pass
-        else getattr(trainer, "_source_resume_epoch", global_step // trainer.num_steps_per_epoch)
-    )
+    epoch_start = 0
     eval_prewarm_enabled = os.environ.get("MOVENS_OMNI_OSS_EVAL_PREWARM", "0").strip().lower() in {
         "1",
         "true",
@@ -296,7 +277,6 @@ def _train(config: LaunchConfig):
     is_max_train_steps_reached = initial_global_step >= trainer.max_training_steps or bool(
         getattr(trainer, "training_data_exhausted", False)
     )
-    skip = 0
     progress_bar = None
     first_batch_prefetched = False
     stop_after_groups = int(os.environ.get("MOVENS_STOP_AFTER_SOURCE_GROUPS", "0"))
@@ -345,14 +325,6 @@ def _train(config: LaunchConfig):
                 if local_step == 0 and first_batch_fetch_seconds is not None
                 else time.perf_counter() - batch_wait_started
             )
-            if (
-                config.train.skip_resumed_steps
-                and (not single_pass)
-                and (skip < initial_global_step % trainer.num_steps_per_epoch)
-            ):
-                skip += 1
-                batch_wait_started = time.perf_counter()
-                continue
             tensor_batch = batch_str_to_tensor(batch)
             iter_optimizer_steps = getattr(trainer, "iter_optimizer_steps", None)
             if callable(iter_optimizer_steps):
@@ -424,8 +396,6 @@ def _train(config: LaunchConfig):
                 requested_stop = bool(
                     stop_after_groups and completed_source_groups >= stop_after_groups
                 )
-                checkpoint_saved = False
-                best_updated = False
                 checkpoint_due = (
                     requested_stop
                     or completed_step == int(os.environ.get("MOVENS_FIRST_CHECKPOINT_STEP", "0"))
@@ -444,7 +414,6 @@ def _train(config: LaunchConfig):
                     accelerator.wait_for_everyone()
                     checkpoint_started = time.perf_counter()
                     save_path = trainer.save_checkpoint(completed_step)
-                    checkpoint_saved = save_path is not None
                     accelerator.wait_for_everyone()
                     checkpoint_wall_seconds = time.perf_counter() - checkpoint_started
                     trainer.log({"speed/checkpoint_wall_seconds": checkpoint_wall_seconds})
@@ -468,7 +437,6 @@ def _train(config: LaunchConfig):
                             best_save_path = trainer.save_best_checkpoint(
                                 eval_losses, completed_step
                             )
-                            best_updated = best_save_path is not None
                             if best_save_path is not None and overwatch.is_rank_zero():
                                 tqdm.write(f"Saved best eval checkpoint to {best_save_path}")
                     trainer.set_train()
@@ -550,9 +518,7 @@ def train(config: LaunchConfig):
     from movens_live.models.interaction.runtime import ArchitectureSpec, trainer_architecture
 
     scope = trainer_architecture(ArchitectureSpec())
-    from movens_live.training.motion_finetune import motion_finetuning
-
-    with scope, motion_finetuning(config.train.motion_only):
+    with scope:
         try:
             return _train(config)
         except Exception as error:

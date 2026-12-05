@@ -464,69 +464,6 @@ class Trainer(ABC):
     def _prepare_best_checkpoint_for_publish(self, checkpoint_dir: str, global_step: int) -> None:
         del checkpoint_dir, global_step
 
-    def resume_from_checkpoint(self) -> tuple[int, Optional[str]]:
-        if self.cfg.train.resume_from_checkpoint is None:
-            return (0, None)
-        resume_path = self.cfg.train.resume_from_checkpoint
-        best_info_path = None
-        if os.path.exists(os.path.join(resume_path, "model.safetensors")):
-            load_path = resume_path
-            path = os.path.basename(load_path)
-            best_info_path = os.path.join(os.path.dirname(load_path), "best_eval_metric.json")
-        elif os.path.exists(os.path.join(resume_path, "checkpoints")):
-            checkpoint_dir = os.path.join(resume_path, "checkpoints")
-            best_path = os.path.join(checkpoint_dir, "best_ckpt")
-            best_info_path = os.path.join(checkpoint_dir, "best_eval_metric.json")
-            if os.path.exists(best_path):
-                path = "best_ckpt"
-                load_path = best_path
-            else:
-                dirs = os.listdir(checkpoint_dir)
-                dirs = [d for d in dirs if re.match("^ckpt_\\d+$", d)]
-                dirs = sorted(dirs, key=lambda x: int(x.split("_")[1]))
-                path = dirs[-1] if len(dirs) > 0 else None
-                load_path = os.path.join(checkpoint_dir, path) if path is not None else None
-        else:
-            path = None
-            load_path = None
-        if path is None:
-            overwatch.critical(
-                f"Checkpoint '{self.cfg.train.resume_from_checkpoint}' does not exist. Starting a new training run."
-            )
-            self.cfg.train.resume_from_checkpoint = None
-            initial_global_step = 0
-        else:
-            overwatch.info(f"Resuming from checkpoint {load_path}")
-            if self.cfg.train.resume_load_full_state:
-                self.accelerator.load_state(load_path)
-                overwatch.info(f"Loaded full training state from {load_path}")
-            else:
-                from safetensors.torch import load_file
-
-                model_path = os.path.join(load_path, "model.safetensors")
-                state_dict = load_file(model_path, device="cpu")
-                is_movens_delta = os.path.isfile(
-                    os.path.join(load_path, "movens_fused_delta_manifest.json")
-                )
-                self.accelerator.unwrap_model(self.model).load_state_dict(
-                    state_dict, strict=not is_movens_delta
-                )
-                overwatch.info(f"Loaded model weights from {model_path}")
-            internal_best_info = os.path.join(load_path, "best_eval_metric.json")
-            if path == "best_ckpt" and os.path.exists(internal_best_info):
-                best_info_path = internal_best_info
-            if (
-                path == "best_ckpt"
-                and best_info_path is not None
-                and os.path.exists(best_info_path)
-            ):
-                with open(best_info_path, "r") as f:
-                    best_info = json.load(f)
-                initial_global_step = int(best_info["global_step"])
-            else:
-                initial_global_step = int(path.split("_")[1])
-        return (initial_global_step, load_path)
-
     @property
     def lr(self):
         return self.get_lr()

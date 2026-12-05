@@ -151,32 +151,6 @@ class CommittedSourceCursor:
             complete=bool(complete),
         )
 
-    def restore(self, saved):
-        if not isinstance(saved, dict) or saved.get("format") != FORMAT:
-            raise ValueError("Missing/unsupported committed source cursor")
-        epoch = saved.get("epoch")
-        if not isinstance(epoch, int) or epoch < 0:
-            raise ValueError("Invalid saved source epoch")
-        self.epoch = epoch
-        self.sampler.set_epoch(epoch)
-        self._refresh_order()
-        if any((saved.get(k) != v for k, v in self._protocol().items())):
-            raise ValueError("Source order/data/seed/world/batch/loader contract changed")
-        count = saved.get("completed_microgroups")
-        if (
-            not isinstance(count, int)
-            or isinstance(count, bool)
-            or count < 0
-            or (count * self.sampler.group_size > self.sampler.usable_size)
-            or (saved.get("next_global_source_offset") != count * self.sampler.group_size)
-            or (saved.get("bootstrap_completed") is not bool(count))
-            or (saved.get("complete") is not True)
-        ):
-            raise ValueError("Incomplete or invalid committed source boundary")
-        self.completed = count
-        self.sampler.completed_groups = count
-        self._configure_bootstrap(completed=bool(count))
-
     def validate_batch(self, source_ids, global_step):
         count = len(source_ids)
         if count <= 0 or count % self.sampler.batch_size:
@@ -229,64 +203,3 @@ class CommittedSourceCursor:
             atomic_json(directory / f"rank{self.rank}.json", record)
             with (directory / f"rank{self.rank}.jsonl").open("a") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-
-
-def restore_checkpoint_cursor(trainer, marker, checkpoint):
-    cursor = getattr(trainer, "_source_cursor", None)
-    saved = marker.get("stage0_data_cursor")
-    if cursor is None:
-        if saved:
-            raise RuntimeError("Cannot ignore a saved cursor with an unsupported source loader")
-        return False
-    migration = None
-    if saved is None:
-        path = os.environ.get("MOVENS_SOURCE_CURSOR_MIGRATION")
-        if not path:
-            raise RuntimeError(
-                "Legacy checkpoint has no source cursor. An audited, checkpoint-bound MOVENS_SOURCE_CURSOR_MIGRATION is required; refusing to replay the epoch prefix."
-            )
-        migration = json.loads(Path(path).read_text())
-        checkpoint = Path(checkpoint)
-        ready = json.loads((checkpoint / "checkpoint_complete.json").read_text())
-        if (
-            migration.get("mode") != "audited_coverage_repair"
-            or migration.get("run") != str(Path(trainer.project_dir).resolve())
-            or migration.get("checkpoint") != str(checkpoint.resolve())
-            or (migration.get("checkpoint_version") != ready["version"])
-            or (migration.get("checkpoint_step") != marker["global_step"])
-        ):
-            raise RuntimeError("Source cursor migration is not bound to this exact checkpoint")
-        saved = migration["cursor"]
-    cursor.restore(saved)
-    exhausted = len(cursor.sampler) == 0
-    if (
-        getattr(cursor.sampler, "execution_batch_size", cursor.sampler.batch_size)
-        != cursor.sampler.batch_size
-    ):
-        cursor._configure_bootstrap()
-    trainer._source_resume_epoch = cursor.epoch + int(exhausted)
-    trainer._source_cursor_migration = migration is not None
-    if cursor.run is not None:
-        from movens_live.checkpoint_mirror import atomic_json
-
-        directory = cursor.run / "source_cursor"
-        directory.mkdir(exist_ok=True)
-        start = cursor.completed * cursor.sampler.group_size
-        atomic_json(
-            directory / f"rank{cursor.rank}.restore.json",
-            dict(
-                cursor.state_dict(),
-                rank=cursor.rank,
-                checkpoint_step=int(marker["global_step"]),
-                audited_coverage_repair=migration is not None,
-                next_source_ids=[
-                    cursor.ids[i]
-                    for i in cursor.order[
-                        start + cursor.rank : start
-                        + cursor.loader.length_lookahead_batches
-                        * cursor.sampler.group_size : cursor.sampler.world_size
-                    ]
-                ],
-            ),
-        )
-    return True
