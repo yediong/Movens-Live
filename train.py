@@ -21,7 +21,8 @@ def main():
         config.train.output_dir = args.output
     if args.steps:
         config.train.max_training_steps = args.steps
-    config.train.initial_checkpoint = args.init
+    if args.init:
+        config.train.initial_checkpoint = args.init
     if args.resume:
         config.train.resume_from_checkpoint = args.resume
         config.train.resume_load_full_state = True
