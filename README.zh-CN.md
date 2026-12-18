@@ -14,7 +14,7 @@
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model-zh.svg" alt="模型权重"></a>
 </p>
 
-[English](README.md) · 简体中文
+[English](README.md)
 
 <p>
   <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>
@@ -49,35 +49,37 @@
 </table>
 </div>
 
-<p align="center"><sub>点击动图听原声 · <a href="https://movens-live.github.io/#tasks">全部 24 段演示</a> · <a href="https://movens-live.github.io/#video">完整演示（6 分 58 秒）</a></sub></p>
+<p align="center"><sub>点击动图观看有声视频。</sub></p>
 
 ## TODO
 
-**Movens-Live** · 已发布
-
-- [x] 预训练模型权重 · [Hugging Face](https://huggingface.co/Tinghong-Ye66/Movens-Live)
-- [x] 语音与全身动作的流式生成 · [StreamingPolicy](movens_live/runtime/policy.py)
-- [x] 纯音频及音视频离线推理 · [infer.py](infer.py)
-- [x] 训练代码与配置 · [train.py](train.py) · [train.json](configs/train.json)
-- [x] 关节与根节点轨迹误差评测 · [evaluate.py](evaluate.py)
-- [x] 宇树 G1 动作回放（MuJoCo） · [render.py](render.py)
+- [x] 语音与全身动作的流式生成
+- [x] 纯音频与音视频离线推理
+- [x] 预训练模型权重
+- [x] 训练代码与配置
+- [x] 关节与根节点轨迹误差评测
+- [x] MuJoCo 中的 G1 动作回放
 - [ ] 闭环仿真部署（Sim2Sim）
 - [ ] 宇树 G1 真机部署（Sim2Real）
-
-**Movens-Duplex** · 待发布
-
-- [ ] 训练集与验证集
+- [ ] Movens-Duplex 训练集与验证集
 - [ ] 数据预处理脚本
-- [ ] 覆盖六类交互任务的测试集（1,024 段人工核验的会话）
-- [ ] 官方基准评测脚本
+- [ ] Movens-Duplex 测试集
+- [ ] 基准评测脚本
 
 ## 目录
 
-[安装](#1-安装) · [下载模型](#2-下载模型) · [离线推理](#3-离线推理) · [训练](#4-训练) · [评测](#5-评测) · [MuJoCo 回放](#6-mujoco-回放)
+- [1. 安装](#1-安装)
+- [2. 下载模型](#2-下载模型)
+- [3. 离线推理](#3-离线推理)
+- [4. 训练](#4-训练)
+- [5. 评测](#5-评测)
+- [6. MuJoCo 回放](#6-mujoco-回放)
+- [许可](#许可)
+- [引用](#引用)
 
 ## 1. 安装
 
-Linux · Python 3.10 · CUDA 12.6 · 英伟达安培架构或更新的显卡
+使用 Linux、Python 3.10 和 CUDA 12.6，显卡需为 NVIDIA Ampere 或更新架构。
 
 ```bash
 git clone https://github.com/yediong/Movens-Live.git
@@ -147,7 +149,7 @@ python render.py --motion outputs/demo/motion.npy \
 
 ## 许可
 
-代码 · [Apache 2.0](LICENSE) · [NOTICE](NOTICE)　|　权重 · [研究许可](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE)
+代码采用 [Apache 2.0](LICENSE) 许可，第三方声明见 [NOTICE](NOTICE)。模型权重适用[研究许可](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE)。
 
 ## 引用
 

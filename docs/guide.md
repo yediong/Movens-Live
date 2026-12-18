@@ -1,6 +1,6 @@
 # Running Movens-Live
 
-[Back to the README](../README.md) · [Prepared sessions](data.md)
+[Back to the README](../README.md) &emsp; [Prepared sessions](data.md)
 
 <a id="sample"></a>
 

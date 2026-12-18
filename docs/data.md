@@ -1,6 +1,6 @@
 # Prepared sessions
 
-[简体中文](data.zh-CN.md) · [Back to the project](../README.md)
+[简体中文](data.zh-CN.md) &emsp; [Back to the project](../README.md)
 
 The loader consumes full, ordered sessions. Splits are source-disjoint; a session must not appear in both manifests.
 

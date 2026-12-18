@@ -14,7 +14,7 @@
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model checkpoints"></a>
 </p>
 
-English · [简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md)
 
 <p>
   <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="Figure 1. Movens-Live interaction, benchmark and timeline"></a>
@@ -49,35 +49,37 @@ English · [简体中文](README.zh-CN.md)
 </table>
 </div>
 
-<p align="center"><sub>Click a clip for sound · <a href="https://movens-live.github.io/#tasks">All 24 recordings</a> · <a href="https://movens-live.github.io/#video">Full demo (6:58)</a></sub></p>
+<p align="center"><sub>Click a GIF to watch with sound.</sub></p>
 
 ## TODO
 
-**Movens-Live** · Released
-
-- [x] Pretrained model weights · [Hugging Face](https://huggingface.co/Tinghong-Ye66/Movens-Live)
-- [x] Streaming speech and motion generation · [StreamingPolicy](movens_live/runtime/policy.py)
-- [x] Offline inference from audio and optional video · [infer.py](infer.py)
-- [x] Training code and configuration · [train.py](train.py) · [train.json](configs/train.json)
-- [x] Joint and root trajectory metrics · [evaluate.py](evaluate.py)
-- [x] Unitree G1 motion playback in MuJoCo · [render.py](render.py)
+- [x] Streaming speech and whole-body motion generation
+- [x] Offline inference from audio and optional video
+- [x] Pretrained model weights
+- [x] Training code and configuration
+- [x] Joint and root trajectory metrics
+- [x] G1 motion playback in MuJoCo
 - [ ] Closed-loop simulation deployment (Sim2Sim)
 - [ ] Real-world deployment on Unitree G1 (Sim2Real)
-
-**Movens-Duplex** · Pending release
-
-- [ ] Training and validation sets
+- [ ] Movens-Duplex training and validation sets
 - [ ] Data preprocessing scripts
-- [ ] Test set for all six interaction tasks (1,024 human-verified sessions)
-- [ ] Official benchmark evaluation scripts
+- [ ] Movens-Duplex test set
+- [ ] Benchmark evaluation scripts
 
-## Table of contents
+## Table of Contents
 
-[Install](#1-install) · [Download models](#2-download-models) · [Offline inference](#3-offline-inference) · [Training](#4-training) · [Evaluation](#5-evaluation) · [MuJoCo playback](#6-mujoco-playback)
+- [1. Install](#1-install)
+- [2. Download Models](#2-download-models)
+- [3. Offline Inference](#3-offline-inference)
+- [4. Training](#4-training)
+- [5. Evaluation](#5-evaluation)
+- [6. MuJoCo Playback](#6-mujoco-playback)
+- [License](#license)
+- [Citation](#citation)
 
 ## 1. Install
 
-Linux · Python 3.10 · CUDA 12.6 · NVIDIA Ampere or newer
+Use Linux with Python 3.10, CUDA 12.6 and an NVIDIA Ampere or newer GPU.
 
 ```bash
 git clone https://github.com/yediong/Movens-Live.git
@@ -91,7 +93,7 @@ python -m pip install -e '.[render]'
 MAX_JOBS=4 python -m pip install flash-attn==2.7.4.post1 --no-build-isolation
 ```
 
-## 2. Download models
+## 2. Download Models
 
 ```bash
 hf download Qwen/Qwen2.5-Omni-3B --local-dir checkpoints/Qwen2.5-Omni-3B
@@ -100,7 +102,7 @@ hf download Tinghong-Ye66/Movens-Live --local-dir checkpoints/Movens-Live
 
 The public weights were updated after the paper experiments and are for inference only.
 
-## 3. Offline inference
+## 3. Offline Inference
 
 Use your own `input.wav` or [try a sample](docs/guide.md#sample). Add `--video camera.mp4` for synchronized video.
 
@@ -135,7 +137,7 @@ python evaluate.py validation --checkpoint checkpoints/Movens-Live \
 python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
-## 6. MuJoCo playback
+## 6. MuJoCo Playback
 
 Download the [29-DoF G1 scene](docs/guide.md#scene) for kinematic playback.
 
@@ -147,7 +149,7 @@ python render.py --motion outputs/demo/motion.npy \
 
 ## License
 
-Code · [Apache 2.0](LICENSE) · [NOTICE](NOTICE)　|　Weights · [Research license](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE)
+The code uses [Apache 2.0](LICENSE) (see [NOTICE](NOTICE)). Model weights use a separate [research license](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE).
 
 ## Citation
 

@@ -1,6 +1,6 @@
 # 预处理会话
 
-[English](data.md) · [返回项目说明](../README.zh-CN.md)
+[English](data.md) &emsp; [返回项目说明](../README.zh-CN.md)
 
 训练和验证均读取按时间排列的完整会话。两份清单的来源不能重叠。只加载可信的 `torch.save` 文件，反序列化会执行其中的对象还原逻辑。
 
