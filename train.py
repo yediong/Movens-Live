@@ -17,7 +17,9 @@ def main():
         config.model.model_name_or_path = args.backbone
     if args.output:
         config.train.output_dir = args.output
-    if args.steps:
+    if args.steps is not None:
+        if args.steps < 1:
+            parser.error("--steps must be positive")
         config.train.max_training_steps = args.steps
     from movens_live.training.loop import train
 

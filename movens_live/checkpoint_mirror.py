@@ -173,7 +173,7 @@ class Mirror:
                     self.report(
                         "copying",
                         checkpoint=progress["checkpoint"],
-                        phase_label="后台同步 " + progress["checkpoint"],
+                        phase_label="Syncing " + progress["checkpoint"],
                         completed_bytes=progress["completed_bytes"],
                         total_bytes=progress["total_bytes"],
                         speed_bps=progress["completed_bytes"] / max(elapsed, 0.001),
@@ -239,7 +239,7 @@ class Mirror:
                     checkpoint=checkpoint.name,
                     completed_bytes=total,
                     total_bytes=total,
-                    phase_label="已同步 " + checkpoint.name,
+                    phase_label="Synced " + checkpoint.name,
                     speed_bps=total / max(time.monotonic() - progress["began"], 0.001),
                 )
             except BaseException:
@@ -338,7 +338,7 @@ def main():
                 if not pending:
                     mirror.report(
                         "complete",
-                        phase_label="最新两个与 best 均已同步",
+                        phase_label="Latest two and best checkpoints synced",
                         completed_bytes=1,
                         total_bytes=1,
                         checkpoints=[p.name for p in desired_checkpoints(args.source)],
@@ -350,7 +350,7 @@ def main():
             except Exception as error:
                 mirror.report(
                     "retrying",
-                    phase_label="同步失败，保留本地完整版本并重试",
+                    phase_label="Sync failed. Retaining local checkpoints and retrying.",
                     error=f"{type(error).__name__}: {error}",
                 )
                 time.sleep(10)

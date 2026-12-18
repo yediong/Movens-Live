@@ -4,7 +4,7 @@ from typing_extensions import Self
 
 
 class MovensModelConfig(MotionGeneratorConfig):
-    action_representation: str = "textop39"
+    action_representation: str = "local39"
     interaction_architecture: str = "legacy"
     speech_visual_qa_enabled: bool = False
     speech_qa_mode: str = "shared_legacy"
@@ -39,7 +39,7 @@ class MovensModelConfig(MotionGeneratorConfig):
 
     @model_validator(mode="after")
     def validate_full_duplex_rtc_geometry(self) -> Self:
-        if self.action_representation not in {"textop39", "root40_v1"}:
+        if self.action_representation not in {"local39", "root40_v1"}:
             raise ValueError("Unknown action representation")
         if self.action_representation == "root40_v1" and (self.action_dim != 40 or self.odim != 40):
             raise ValueError("root40_v1 requires action_dim=odim=40")

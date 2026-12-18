@@ -4,7 +4,6 @@ from PIL import Image, ImageOps
 
 
 def audio_packets(wave, sample_rate=16000):
-    """0.6 s rolling context, advanced by 0.4 s; pad only the final packet."""
     width, stride = round(0.6 * sample_rate), round(0.4 * sample_rate)
     for index, stop in enumerate(range(width, max(width + 1, len(wave) + stride), stride)):
         piece = wave[max(0, stop - width) : stop]
@@ -12,8 +11,6 @@ def audio_packets(wave, sample_rate=16000):
 
 
 class VideoFrames:
-    """Select the latest decoded frame at or before each 5 Hz timestamp."""
-
     def __init__(self, path):
         self.container = av.open(str(path))
         self.frames = iter(self.container.decode(video=0))

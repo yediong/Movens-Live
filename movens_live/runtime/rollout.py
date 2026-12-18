@@ -25,13 +25,13 @@ class ReplyDebounce:
 
 
 def body_metrics(prediction, target, *, fps=50):
+    if not np.isfinite(fps) or fps <= 0:
+        raise ValueError("Frame rate must be positive and finite")
     p, g = (np.asarray(prediction, np.float64), np.asarray(target, np.float64))
     if p.shape != g.shape:
         raise ValueError("Predicted and reference trajectories must have the same shape")
-    n = len(p)
-    if n < 3 or p.shape[1:] != (36,) or g.shape[1:] != (36,):
+    if p.ndim != 2 or len(p) < 3 or p.shape[1] != 36:
         raise ValueError("Body metrics require >=3 physical 36D frames")
-    p, g = (p[:n], g[:n])
     if not (np.isfinite(p).all() and np.isfinite(g).all()):
         raise ValueError("Non-finite closed-loop motion")
 

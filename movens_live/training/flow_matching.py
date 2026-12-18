@@ -8,11 +8,8 @@ import torch.nn.functional as F
 from typing import Any, TYPE_CHECKING
 from torch.utils.data import DataLoader
 from transformers import (
-    AutoConfig,
-    AutoProcessor,
     Qwen2_5OmniProcessor,
     Qwen2_5OmniThinkerForConditionalGeneration,
-    Qwen3VLForConditionalGeneration,
 )
 
 if TYPE_CHECKING:
@@ -284,67 +281,18 @@ class FlowMatchingTrainer(Trainer):
             template_loss_sums[template_id] += loss_value.detach().float() * float(batch_size)
             template_loss_counts[template_id] += float(batch_size)
 
-    def _skip_vlm_model(self) -> bool:
-        value = str(os.environ.get("MOVENS_SKIP_VLM_MODEL", "")).strip().lower()
-        return value in {"1", "true", "yes", "on"}
-
     def init_vlm_models(self):
         model_path = self.model_cfg.model_name_or_path
-        model_config = AutoConfig.from_pretrained(model_path, trust_remote_code=True)
-        model_type = str(getattr(model_config, "model_type", "")).lower()
-        if not hasattr(model_config, "hidden_size"):
-            text_config = getattr(model_config, "text_config", None)
-            if text_config is None:
-                thinker_config = getattr(model_config, "thinker_config", None)
-                if isinstance(thinker_config, dict):
-                    text_config = thinker_config.get("text_config", thinker_config)
-                else:
-                    text_config = getattr(thinker_config, "text_config", thinker_config)
-            if isinstance(text_config, dict):
-                model_config.hidden_size = text_config.get("hidden_size")
-            else:
-                model_config.hidden_size = getattr(text_config, "hidden_size", None)
-        if model_config.hidden_size is None:
-            raise ValueError(f"Cannot determine VLM hidden_size from {model_path}")
-        if self._skip_vlm_model():
-            overwatch.info(
-                f"Skipping VLM backbone load for cached hidden-state training: model_type={model_type}, hidden_size={model_config.hidden_size}"
-            )
-            if "omni" in model_type:
-                self.vlm_processor = Qwen2_5OmniProcessor.from_pretrained(model_path)
-            elif model_type == "qwen3_vl":
-                self.vlm_processor = AutoProcessor.from_pretrained(
-                    model_path, trust_remote_code=True
-                )
-            else:
-                raise ValueError(f"Unsupported VLM model_type={model_type!r} from {model_path}")
-            self.tokenizer = self.vlm_processor.tokenizer
-            self._vlm_config = model_config
-            return None
-        overwatch.info(f"Loading VLM backbone from {model_path}")
-        if "omni" in model_type:
-            vlm_model = Qwen2_5OmniThinkerForConditionalGeneration.from_pretrained(
-                model_path, attn_implementation="flash_attention_2", dtype=torch.bfloat16
-            )
-            self.vlm_processor = Qwen2_5OmniProcessor.from_pretrained(model_path)
-        elif model_type == "qwen3_vl":
-            vlm_model = Qwen3VLForConditionalGeneration.from_pretrained(
-                model_path, attn_implementation="flash_attention_2", dtype=torch.bfloat16
-            )
-            self.vlm_processor = AutoProcessor.from_pretrained(model_path, trust_remote_code=True)
-        else:
-            raise ValueError(f"Unsupported VLM model_type={model_type!r} from {model_path}")
+        if self.cfg.train.lora:
+            raise ValueError("Use the supplied full-duplex training recipe with train.lora=false")
+        self.vlm_processor = Qwen2_5OmniProcessor.from_pretrained(model_path)
+        self.tokenizer = self.vlm_processor.tokenizer
+        vlm_model = Qwen2_5OmniThinkerForConditionalGeneration.from_pretrained(
+            model_path, attn_implementation="flash_attention_2", dtype=torch.bfloat16
+        )
         if not hasattr(vlm_model.config, "hidden_size"):
             vlm_model.config.hidden_size = vlm_model.config.text_config.hidden_size
-        self.tokenizer = self.vlm_processor.tokenizer
-        assert self.cfg.train.lora == False
-        overwatch.info(
-            f"Loaded VLM model_type={model_type}, hidden_size={vlm_model.config.hidden_size}"
-        )
         return vlm_model
-
-    def init_qwen2_5omni_models(self):
-        return self.init_vlm_models()
 
     def create_optimizers(self):
         action_header_params = []
@@ -486,13 +434,13 @@ class FlowMatchingTrainer(Trainer):
                 vlm_model.enable_input_require_grads()
             else:
                 input_embeddings = vlm_model.get_input_embeddings()
-                if not getattr(input_embeddings, "_psi_input_require_grads_hook", False):
+                if not getattr(input_embeddings, "_movens_input_require_grads_hook", False):
 
                     def make_inputs_require_grad(module, input, output):
                         output.requires_grad_(True)
 
                     input_embeddings.register_forward_hook(make_inputs_require_grad)
-                    input_embeddings._psi_input_require_grads_hook = True
+                    input_embeddings._movens_input_require_grads_hook = True
             overwatch.info("VLM gradient checkpointing enabled")
         val_dataloader = getattr(self, "val_dataloader", None)
         if isinstance(val_dataloader, dict):

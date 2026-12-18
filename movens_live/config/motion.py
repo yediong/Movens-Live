@@ -1,6 +1,7 @@
 from typing import Optional, List
 from movens_live.config.config import ModelConfig
 from pydantic import Field
+from movens_live.artifacts import BACKBONE
 
 
 class MotionGeneratorConfig(ModelConfig):
@@ -39,7 +40,7 @@ class MotionGeneratorConfig(ModelConfig):
     combined_temb: bool = False
     use_dit: bool = False
     weight_decay: float = 0.01
-    model_name_or_path: str = "Qwen/Qwen3-VL-2B-Instruct"
+    model_name_or_path: str = BACKBONE
     vlm_ckpt_step: str | None = None
     tune_vlm: bool = False
     tune_mm_llm: bool = False

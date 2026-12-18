@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--seed", type=int, default=260127)
     parser.add_argument("--no-speech", action="store_true")
     args = parser.parse_args()
+    import torch
     import numpy as np
     import soundfile as sf
     from scipy.signal import resample_poly
@@ -26,11 +27,15 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     wave, sr = sf.read(args.audio, dtype="float32", always_2d=True)
+    if not len(wave) or not np.isfinite(wave).all():
+        parser.error("Input audio must be nonempty and finite")
     wave = wave.mean(axis=1)
     divisor = gcd(sr, 16000)
     if sr != 16000:
         wave = resample_poly(wave, 16000 // divisor, sr // divisor).astype(np.float32)
     initial = np.load(args.initial_state)
+    if torch.device(args.device).type != "cuda" or not torch.cuda.is_available():
+        parser.error("Inference requires CUDA. Run scripts/check_release.py --gpu.")
     policy = StreamingPolicy(
         args.checkpoint,
         initial_state=initial,
@@ -39,9 +44,10 @@ def main():
         seed=args.seed,
         speech_output=None if args.no_speech else output / "utterances",
     )
-    video = VideoFrames(args.video) if args.video else None
+    video = None
     poses, events = [np.repeat(initial[None], 30, axis=0)], []
     try:
+        video = VideoFrames(args.video) if args.video else None
         for index, end, audio in audio_packets(wave):
             motion, event = policy.step(audio, video.packet(index) if video else None, seconds=end)
             poses.append(motion)

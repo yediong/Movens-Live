@@ -7,7 +7,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 checkpoints/
-data/
+/data/
 runs/
 outputs/
 *.safetensors
@@ -16,4 +16,14 @@ outputs/
 *.wav
 *.mp4
 .DS_Store
-assets/
+/assets/
+*.npy
+*.npz
+*.key
+*.pem
+.env.*
+/deploy_real/
+/recordings/
+*.ckpt
+*.pth
+*.log

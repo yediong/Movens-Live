@@ -2,19 +2,14 @@ from __future__ import annotations
 import os
 import random
 import re
-import importlib.util
-import sys
 from typing import Union
 from pathlib import Path
 from typing import Callable, Optional
 import importlib.resources as resources
-import zipfile
 import numpy as np
 import torch
 from PIL import Image
 from copy import deepcopy
-import tyro
-import sys
 
 
 def seed_everything(seed):
@@ -113,13 +108,13 @@ def worker_init_function(worker_id: int) -> None:
 
 
 def get_asset_dir() -> Path:
-    return (resources.files(__package__.split(".")[0]) / ".." / "..").resolve() / "assets"
+    return (resources.files(__package__.split(".")[0]) / "..").resolve() / "assets"
 
 
 def get_cache_dir() -> Path:
     if "HF_HOME" in os.environ:
         return Path(os.environ["HF_HOME"])
-    return (resources.files(__package__.split(".")[0]) / ".." / "..").resolve() / ".cache"
+    return (resources.files(__package__.split(".")[0]) / "..").resolve() / ".cache"
 
 
 def get_data_dir():
@@ -127,18 +122,18 @@ def get_data_dir():
         return Path(os.environ["DATA_HOME"])
     if "MOVENS_HOME" in os.environ:
         return Path(os.environ["MOVENS_HOME"]) / "data"
-    return (resources.files(__package__.split(".")[0]) / ".." / "..").resolve() / ".data"
+    return (resources.files(__package__.split(".")[0]) / "..").resolve() / ".data"
 
 
-def get_we_dir():
-    return (resources.files(__package__.split(".")[0]) / ".." / "..").resolve()
+def get_project_dir():
+    return (resources.files(__package__.split(".")[0]) / "..").resolve()
 
 
-def resolve_data_path(path: Union[str, Path], auto_download=False) -> Path:
-    return resolve_path(path, subdir="data", auto_download=auto_download)
+def resolve_data_path(path: Union[str, Path]) -> Path:
+    return resolve_path(path, subdir="data")
 
 
-def resolve_path(path: Union[str, Path], subdir="data", auto_download=False) -> Path:
+def resolve_path(path: Union[str, Path], subdir="data") -> Path:
     if Path(path).absolute().exists():
         return Path(path).absolute()
     source_dir = get_asset_dir() / path
@@ -154,32 +149,6 @@ def resolve_path(path: Union[str, Path], subdir="data", auto_download=False) -> 
         filepath = proj_dir / subdir / path
         if filepath.exists():
             return filepath
-    if auto_download:
-        from huggingface_hub import snapshot_download
-
-        repo_id = "USC-MOVENS-Lab/movens_live-data"
-        filename = path if isinstance(path, str) else path.name
-        try:
-
-            def _parse_zip_file_from_rel_path(rel_path: str) -> str:
-                pattern = "^assets/robots/([^/]+)/.+\\.urdf$"
-                match = re.match(pattern, rel_path)
-                if match:
-                    robot_name = match.group(1)
-                    return f"assets/robots/{robot_name}.zip"
-
-            zip_file = _parse_zip_file_from_rel_path(filename)
-            snapshot_download(
-                repo_id="USC-MOVENS-Lab/movens_live-data",
-                allow_patterns=[zip_file],
-                local_dir=os.getcwd(),
-                repo_type="dataset",
-            )
-            with zipfile.ZipFile(zip_file, "r") as zip_ref:
-                zip_ref.extractall(os.path.dirname(zip_file))
-        except Exception as e:
-            print(f"Failed to download {filename} from HuggingFace repo {repo_id}: {e}")
-            raise e
     return Path(path)
 
 
@@ -274,52 +243,6 @@ def batch_str_to_tensor(batch: T) -> T:
             v = [tensor_to_str(s) for s in v]
         ret[k.replace("_str", "")] = v
     return ret
-
-
-def extract_args_from_shell_script(script_path):
-    with open(script_path, "r") as f:
-        content = f.read()
-    args_match = re.search('args="([^"]+)"', content, re.DOTALL)
-    if args_match:
-        args_content = args_match.group(1)
-        args_list = [
-            arg.strip().rstrip("\\").strip()
-            for arg in args_content.split("\n")
-            if arg.strip() and (not arg.strip().startswith("#"))
-        ]
-        final_args = []
-        for arg in args_list:
-            if arg:
-                final_args.extend(arg.split())
-        return final_args
-    print("Could not find args variable in the script.")
-    return []
-
-
-def parse_args_to_tyro_config(args_or_script_path: Path | str, force_rewrite_config_file=False):
-    assert Path(args_or_script_path).exists(), f"Path does not exist: {args_or_script_path}"
-    if str(args_or_script_path).endswith(".sh"):
-        print(f"Parsing configuration {args_or_script_path}")
-        argv = [sys.argv[0]] + extract_args_from_shell_script(args_or_script_path)
-    else:
-        argv = []
-        with open(args_or_script_path, "r") as f:
-            for line in f:
-                argv.extend(line.strip().split())
-    assert len(argv) > 1, "Please put all arguments in a spererate variable, eg., args=..."
-    sys.argv = argv
-    try:
-        module = importlib.import_module(f"movens_live.config.train.{sys.argv[1]}")
-        DynamicLaunchConfigClass = getattr(module, "DynamicLaunchConfig")
-        config = tyro.cli(
-            DynamicLaunchConfigClass,
-            config=(tyro.conf.ConsolidateSubcommandArgs,),
-            args=sys.argv[2:],
-        )
-    except Exception as e:
-        print(f"Failed to import config module 'movens_live.config.train.{sys.argv[1]}'")
-        raise e
-    return config
 
 
 def batchify(data):

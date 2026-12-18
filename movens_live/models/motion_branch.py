@@ -277,7 +277,7 @@ class QwenStreamingKVCache:
         return self.logical_window_counts[0] if self.logical_window_counts else 0
 
     def detach(self) -> "QwenStreamingKVCache":
-        from movens_live.data.qwen_streaming_audio import detach_transformers_cache_
+        from movens_live.data.streaming_audio import detach_transformers_cache_
 
         detach_transformers_cache_(self.past_key_values)
         if self.attention_mask is not None:

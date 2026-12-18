@@ -10,7 +10,7 @@ class ResizeImage(BaseModel):
     def __call__(self):
         try:
             from torchvision.transforms import v2
-        except:
+        except ImportError:
             from torchvision import transforms as v2
         return v2.Resize(self.size, interpolation=v2.InterpolationMode.NEAREST)
 
@@ -35,7 +35,7 @@ class ColorJitter(BaseModel):
     def __call__(self):
         try:
             from torchvision.transforms import v2
-        except:
+        except ImportError:
             from torchvision import transforms as v2
         return v2.ColorJitter(
             brightness=self.brightness,
@@ -51,7 +51,7 @@ class CenterCrop(BaseModel):
     def __call__(self):
         try:
             from torchvision.transforms import v2
-        except:
+        except ImportError:
             from torchvision import transforms as v2
         return v2.CenterCrop(self.size)
 
@@ -63,7 +63,7 @@ class Normalize(BaseModel):
     def __call__(self):
         try:
             from torchvision.transforms import v2
-        except:
+        except ImportError:
             from torchvision import transforms as v2
         mean = [self.mean] * 3 if isinstance(self.mean, float) else self.mean
         std = [self.std] * 3 if isinstance(self.std, float) else self.std

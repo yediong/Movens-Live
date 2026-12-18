@@ -23,6 +23,8 @@ def main():
     trajectory.add_argument("--output", default="outputs/trajectory.json")
     args = parser.parse_args()
     if args.mode == "validation":
+        if args.batches == 0 or args.batches < -1:
+            parser.error("--batches must be positive or -1")
         from movens_live.config.io import load_config
         from movens_live.training.loop import train
 

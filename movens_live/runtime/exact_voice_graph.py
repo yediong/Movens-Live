@@ -26,7 +26,7 @@ class ExactHFVoiceGraphs:
                 pos = torch.full((3, 1, 1), self.offset + i, device=device, dtype=torch.long)
                 cp = torch.tensor([self.offset + i], device=device)
 
-                def forward():
+                def forward(kv=kv, emb=emb, pos=pos, cp=cp):
                     side = DynamicCache(ddp_cache_data=kv)
                     return voice.model(
                         inputs_embeds=emb,

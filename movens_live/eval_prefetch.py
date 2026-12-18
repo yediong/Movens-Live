@@ -58,7 +58,7 @@ class EvaluationCPUPrefetch:
                 size = batch_bytes(batch)
                 with self.condition:
                     self.condition.wait_for(
-                        lambda: self.stopped
+                        lambda size=size: self.stopped
                         or not self.queue
                         or self.bytes + size <= self.max_bytes
                     )

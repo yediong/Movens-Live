@@ -5,7 +5,7 @@ from .motion_repr import estimate_two_foot_contacts, matrix_to_quat_wxyz
 ROOT40_ID = "root40_v1"
 ROOT40_ACTION_DIM = 40
 ROOT40_STATE_DIM = 40
-SEED_ABS_DIM = 36
+POSE_DIM = 36
 ROOT40_JOINT_ABS = slice(0, 29)
 ROOT40_ROOT_DELTA_XY = slice(29, 31)
 ROOT40_ROOT_ROT6D = slice(31, 37)
@@ -14,15 +14,15 @@ ROOT40_FOOT_CONTACT = slice(38, 40)
 HEADING_MIN_PROJECTION = 0.25
 ROTATION_MIN_BASIS = 0.0001
 ROOT40_CONTACT_LEGACY = "legacy_joint_delta_v1"
-ROOT40_CONTACT_ISAAC = "isaac_leg_delta_v2"
-ROOT40_CONTACT_PROTOCOLS = (ROOT40_CONTACT_LEGACY, ROOT40_CONTACT_ISAAC)
-ROOT40_ISAAC_LEFT_LEG = (0, 3, 6, 9, 13, 17)
-ROOT40_ISAAC_RIGHT_LEG = (1, 4, 7, 10, 14, 18)
+ROOT40_CONTACT_LEG = "leg_delta_v2"
+ROOT40_CONTACT_PROTOCOLS = (ROOT40_CONTACT_LEGACY, ROOT40_CONTACT_LEG)
+ROOT40_G1_LEFT_LEG = (0, 3, 6, 9, 13, 17)
+ROOT40_G1_RIGHT_LEG = (1, 4, 7, 10, 14, 18)
 ROOT40_REPRESENTATION = {
     "id": ROOT40_ID,
     "action_dim": ROOT40_ACTION_DIM,
     "state_dim": ROOT40_STATE_DIM,
-    "absolute_pose_dim": SEED_ABS_DIM,
+    "absolute_pose_dim": POSE_DIM,
     "joint_order": "isaaclab_29",
     "slices": {
         "joint_abs": [0, 29],
@@ -48,7 +48,7 @@ def _absolute_sequence(value: np.ndarray, name: str, allow_empty: bool = False) 
     value = np.asarray(value, dtype=np.float64)
     if value.ndim == 1:
         value = value[None, :]
-    if value.ndim != 2 or value.shape[-1] != SEED_ABS_DIM:
+    if value.ndim != 2 or value.shape[-1] != POSE_DIM:
         raise ValueError(f"{name} must have shape (T,36) or (36,), got {value.shape}")
     if not allow_empty and (not len(value)):
         raise ValueError(f"{name} must contain an observed pose")
@@ -121,12 +121,12 @@ def estimate_root40_foot_contacts(
 ) -> np.ndarray:
     if contact_protocol == ROOT40_CONTACT_LEGACY:
         return estimate_two_foot_contacts(joint_delta, root_delta_world)
-    if contact_protocol != ROOT40_CONTACT_ISAAC:
+    if contact_protocol != ROOT40_CONTACT_LEG:
         raise ValueError(f"Unknown root40 contact protocol: {contact_protocol}")
     joint_delta = np.asarray(joint_delta)
     if joint_delta.shape[-1:] != (29,):
-        raise ValueError("isaac_leg_delta_v2 requires 29 IsaacLab-ordered joint deltas")
-    legs = joint_delta[..., ROOT40_ISAAC_LEFT_LEG + ROOT40_ISAAC_RIGHT_LEG]
+        raise ValueError("leg_delta_v2 requires 29 G1-ordered joint deltas")
+    legs = joint_delta[..., ROOT40_G1_LEFT_LEG + ROOT40_G1_RIGHT_LEG]
     return estimate_two_foot_contacts(legs, root_delta_world)
 
 
@@ -196,7 +196,7 @@ def build_root40_state(
     contact_protocol: str = ROOT40_CONTACT_LEGACY,
 ) -> np.ndarray:
     return encode_root40(
-        np.empty((0, SEED_ABS_DIM)), states_abs, anchor, contact_protocol=contact_protocol
+        np.empty((0, POSE_DIM)), states_abs, anchor, contact_protocol=contact_protocol
     )[1]
 
 
@@ -225,7 +225,7 @@ def rot6d_to_matrix(rot6d: np.ndarray) -> np.ndarray:
     return np.stack([first, second, third], axis=-1).astype(np.float32)
 
 
-def recover_seed_abs_from_root40_action(
+def recover_pose_from_root40_action(
     features: np.ndarray, current_abs: np.ndarray, anchor: np.ndarray | None = None
 ) -> np.ndarray:
     features = np.asarray(features, dtype=np.float64)
@@ -238,7 +238,7 @@ def recover_seed_abs_from_root40_action(
         raise ValueError("features must have finite shape (T,40)")
     anchor = choose_heading_anchor(current_abs) if anchor is None else _anchor_matrix(anchor)
     if not len(features):
-        return np.empty((0, SEED_ABS_DIM), dtype=np.float32)
+        return np.empty((0, POSE_DIM), dtype=np.float32)
     world_delta_xy = features[:, ROOT40_ROOT_DELTA_XY] @ anchor[:2, :2].T
     root_xy = current_abs[-1, 29:31] + np.cumsum(world_delta_xy, axis=0)
     rotations = anchor @ rot6d_to_matrix(features[:, ROOT40_ROOT_ROT6D])
@@ -276,7 +276,7 @@ def reencode_root40_prefix(
     stop = len(features) if length is None else start_index + length
     if stop > len(features):
         raise ValueError("Requested prefix extends past the old action chunk")
-    absolute = recover_seed_abs_from_root40_action(features, old_current_abs, old_anchor)
+    absolute = recover_pose_from_root40_action(features, old_current_abs, old_anchor)
     rebased = build_root40_action(
         absolute[start_index:stop], new_current_abs, new_anchor, contact_protocol=contact_protocol
     )

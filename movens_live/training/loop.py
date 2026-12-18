@@ -182,7 +182,7 @@ def _train(config: LaunchConfig):
     accelerator = _initialize_accelerator(trainer)
     startup_bar.set_postfix_str("accelerator ready")
     startup_bar.update(1)
-    overwatch.info(f"Training configurations:")
+    overwatch.info("Training configurations:")
     overwatch.info(f"training task: '{config.train.name}'", ctx_level=1)
     overwatch.info(f"run name: {trainer.run_name}", ctx_level=1)
     overwatch.info(f"seed: {config.seed}", ctx_level=1)
@@ -195,7 +195,7 @@ def _train(config: LaunchConfig):
     train_dataset, val_dataset = trainer.create_datasets()
     startup_bar.set_postfix_str("datasets ready")
     startup_bar.update(1)
-    overwatch.info(f"Num training samples:", ctx_level=1)
+    overwatch.info("Num training samples:", ctx_level=1)
     overwatch.info(f"Training dataset size: {trainer.len_train_dataset:,}", ctx_level=2)
     if val_dataset:
         overwatch.info(f"Val dataset size: {trainer.len_val_dataset:,}", ctx_level=2)
@@ -515,6 +515,14 @@ def _train(config: LaunchConfig):
 
 
 def train(config: LaunchConfig):
+    for split in ("train", "val"):
+        manifest = Path(config.data.prepared_root) / f"{split}.jsonl"
+        if not manifest.is_file():
+            raise FileNotFoundError(f"Missing {manifest}. See docs/data.md for prepared sessions.")
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "Training and validation require CUDA. Run scripts/check_release.py --gpu."
+        )
     from movens_live.models.interaction.runtime import ArchitectureSpec, trainer_architecture
 
     scope = trainer_architecture(ArchitectureSpec())

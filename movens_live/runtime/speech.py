@@ -259,7 +259,7 @@ class PCMClockPackets:
         return [self._take(self._buffered_count())]
 
     def _buffered_count(self) -> int:
-        return sum((int(getattr(value, "numel", lambda: len(value))()) for value in self._buffer))
+        return sum(int(v.numel()) if hasattr(v, "numel") else len(v) for v in self._buffer)
 
     def _take(self, count: int) -> Any:
         first = self._buffer[0]

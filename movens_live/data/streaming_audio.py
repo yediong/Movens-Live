@@ -41,7 +41,7 @@ def _special_token_id(tokenizer: Any, attribute: str, token: str) -> int:
     return value
 
 
-def prepare_qwen_streaming_audio_window(
+def prepare_streaming_audio_window(
     processor: Any,
     waveform: np.ndarray | torch.Tensor,
     *,

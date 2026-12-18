@@ -5,8 +5,8 @@ import numpy as np
 import torch
 from pydantic import BaseModel, Field
 from torchvision.transforms import v2
-from movens_live.config.augmentation import *
-from movens_live.data.motion_repr import build_seed_textop_action, build_seed_textop_state
+from movens_live.config.augmentation import CenterCrop, ColorJitter, GaussianNoise, ResizeImage
+from movens_live.data.motion_repr import build_local_action, build_local_state
 from movens_live.utils import resolve_path, pad_to_len
 
 IGNORE_INDEX = -100
@@ -209,12 +209,12 @@ class ActionStateTransform(FieldTransform):
         return action
 
 
-class SeedPosttrainRepackTransform(ModelTransform):
-    dataset_name: str = "seed-g1"
+class MotionRepackTransform(ModelTransform):
+    dataset_name: str = "movens-g1"
     action_chunk_size: int = 16
     rtc_prefix_frames: int = 0
     use_delta_actions: bool = False
-    textop_actions: bool = False
+    local_actions: bool = False
     root40_actions: bool = False
     root_delta_actions: bool = False
     num_past_frames: int = 0
@@ -249,22 +249,22 @@ class SeedPosttrainRepackTransform(ModelTransform):
                 smoothness_context_actions = smoothness_context_actions[None, :]
             if smoothness_context_reference_states.ndim == 1:
                 smoothness_context_reference_states = smoothness_context_reference_states[None, :]
-        if self.root40_actions and (not self.textop_actions):
-            raise ValueError("root40_actions requires the SEED textop action pipeline")
         enabled_action_modes = (
-            int(self.textop_actions) + int(self.use_delta_actions) + int(self.root_delta_actions)
+            int(self.root40_actions or self.local_actions)
+            + int(self.use_delta_actions)
+            + int(self.root_delta_actions)
         )
         if enabled_action_modes > 1:
             raise ValueError(
-                "Only one of textop_actions/use_delta_actions/root_delta_actions can be enabled"
+                "Only one of local_actions/use_delta_actions/root_delta_actions can be enabled"
             )
-        if self.textop_actions:
+        if self.root40_actions or self.local_actions:
             if (
                 actions.shape[1] < 36
                 or states.shape[1] < 36
                 or action_reference_states.shape[1] < 36
             ):
-                raise ValueError("textop_actions requires 36D SEED action/state/reference")
+                raise ValueError("local_actions requires 36D physical action/state/reference")
             if self.root40_actions:
                 from movens_live.data.motion_repr40 import (
                     build_root40_action,
@@ -278,22 +278,22 @@ class SeedPosttrainRepackTransform(ModelTransform):
                 )
                 states = build_root40_state(states[:, :36], anchor)
             else:
-                actions = build_seed_textop_action(actions[:, :36], action_reference_states[:, :36])
-                states = build_seed_textop_state(states[:, :36])
+                actions = build_local_action(actions[:, :36], action_reference_states[:, :36])
+                states = build_local_state(states[:, :36])
             if smoothness_context_actions is not None:
                 if smoothness_context_actions.shape != (
                     2,
                     36,
                 ) or smoothness_context_reference_states.shape != (1, 36):
                     raise ValueError(
-                        f"TextOp temporal context requires two 36D actions and one 36D reference state, got actions={smoothness_context_actions.shape} reference={smoothness_context_reference_states.shape}"
+                        f"Local temporal context requires two 36D actions and one 36D reference state, got actions={smoothness_context_actions.shape} reference={smoothness_context_reference_states.shape}"
                     )
                 if self.root40_actions:
                     smoothness_context_actions = build_root40_action(
                         smoothness_context_actions, smoothness_context_reference_states, anchor
                     )
                 else:
-                    smoothness_context_actions = build_seed_textop_action(
+                    smoothness_context_actions = build_local_action(
                         smoothness_context_actions, smoothness_context_reference_states
                     )
             if action_mask.ndim == 1:
@@ -301,16 +301,16 @@ class SeedPosttrainRepackTransform(ModelTransform):
             elif action_mask.ndim == 2:
                 if action_mask.shape[0] != actions.shape[0]:
                     raise ValueError(
-                        f"TextOp action mask length does not match actions: mask={action_mask.shape}, actions={actions.shape}"
+                        f"Local action mask length does not match actions: mask={action_mask.shape}, actions={actions.shape}"
                     )
                 frame_mask = (action_mask > 0).any(axis=1).astype(np.float32)
             else:
-                raise ValueError(f"TextOp action mask must be 1D or 2D, got {action_mask.shape}")
+                raise ValueError(f"Local action mask must be 1D or 2D, got {action_mask.shape}")
             action_mask = np.repeat(frame_mask[:, None], actions.shape[1], axis=1)
         elif self.use_delta_actions:
             if actions.shape[0] < 2:
                 raise ValueError(
-                    "SeedPosttrainRepackTransform requires at least 2 action steps for delta mode"
+                    "MotionRepackTransform requires at least 2 action steps for delta mode"
                 )
             actions = actions[1:] - actions[:-1]
             action_mask = action_mask[1:]
@@ -319,7 +319,7 @@ class SeedPosttrainRepackTransform(ModelTransform):
                 data["future_progress"] = np.asarray(data["future_progress"], dtype=np.float32)[1:]
         elif self.root_delta_actions:
             if actions.shape[1] < 36 or states.shape[1] < 36:
-                raise ValueError("root_delta_actions requires 36D SEED action/state")
+                raise ValueError("root_delta_actions requires 36D physical action/state")
             prev_root = np.concatenate([states[-1:, 29:36], actions[:-1, 29:36]], axis=0)
             actions = actions.copy()
             actions[:, 29:36] = actions[:, 29:36] - prev_root
@@ -410,9 +410,9 @@ class MotionModelTransform(ModelTransform):
         if self.audio_only and "audio_waveform" in data:
             if vlm_processor is None:
                 raise ValueError("Movens-Live online audio requires the Qwen2.5-Omni processor")
-            from movens_live.data.qwen_streaming_audio import prepare_qwen_streaming_audio_window
+            from movens_live.data.streaming_audio import prepare_streaming_audio_window
 
-            inputs = prepare_qwen_streaming_audio_window(
+            inputs = prepare_streaming_audio_window(
                 vlm_processor,
                 data["audio_waveform"],
                 first_window=int(data.get("step_index", 0)) == 0,

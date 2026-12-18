@@ -1,17 +1,17 @@
 from __future__ import annotations
 import numpy as np
 
-SEED_JOINT_DIM = 29
-SEED_ABS_DIM = 36
-SEED_TEXTOP_ACTION_DIM = 39
-TEXTOP_JOINT_ABS = slice(0, 29)
-TEXTOP_ROOT_DELTA_LOCAL_XY = slice(29, 31)
-TEXTOP_ROOT_ROT5_DELTA = slice(31, 36)
-TEXTOP_ROOT_HEIGHT = slice(36, 37)
-TEXTOP_FOOT_CONTACT = slice(37, 39)
-TEXTOP_JOINT_DELTA = slice(0, 0)
-TEXTOP_ROOT_DELTA_LOCAL = TEXTOP_ROOT_DELTA_LOCAL_XY
-TEXTOP_ROOT_ROT6D_DELTA = TEXTOP_ROOT_ROT5_DELTA
+JOINT_DIM = 29
+POSE_DIM = 36
+LOCAL_ACTION_DIM = 39
+LOCAL_JOINT_ABS = slice(0, 29)
+LOCAL_ROOT_DELTA_LOCAL_XY = slice(29, 31)
+LOCAL_ROOT_ROT5_DELTA = slice(31, 36)
+LOCAL_ROOT_HEIGHT = slice(36, 37)
+LOCAL_FOOT_CONTACT = slice(37, 39)
+LOCAL_JOINT_DELTA = slice(0, 0)
+LOCAL_ROOT_DELTA_LOCAL = LOCAL_ROOT_DELTA_LOCAL_XY
+LOCAL_ROOT_ROT6D_DELTA = LOCAL_ROOT_ROT5_DELTA
 
 
 def normalize_quat_wxyz(quat: np.ndarray) -> np.ndarray:
@@ -85,7 +85,7 @@ def rpy_to_quat_wxyz(roll: float, pitch: float, yaw: float) -> np.ndarray:
     return normalize_quat_wxyz(quat)
 
 
-def quat_delta_to_textop_rot5(prev_quat: np.ndarray, cur_quat: np.ndarray) -> np.ndarray:
+def quat_delta_to_local_rot5(prev_quat: np.ndarray, cur_quat: np.ndarray) -> np.ndarray:
     prev_rpy = quat_to_rpy_wxyz(prev_quat)
     cur_rpy = quat_to_rpy_wxyz(cur_quat)
     roll = cur_rpy[..., 0]
@@ -234,21 +234,21 @@ def estimate_two_foot_contacts(joint_delta: np.ndarray, root_delta_local: np.nda
     return np.stack([left, right], axis=-1).astype(np.float32)
 
 
-def build_seed_textop_action(actions_abs: np.ndarray, states_abs: np.ndarray) -> np.ndarray:
+def build_local_action(actions_abs: np.ndarray, states_abs: np.ndarray) -> np.ndarray:
     actions_abs = np.asarray(actions_abs, dtype=np.float32)
     states_abs = np.asarray(states_abs, dtype=np.float32)
-    if actions_abs.shape[-1] != SEED_ABS_DIM or states_abs.shape[-1] != SEED_ABS_DIM:
-        raise ValueError("TextOp SEED representation requires 36D absolute action/state.")
+    if actions_abs.shape[-1] != POSE_DIM or states_abs.shape[-1] != POSE_DIM:
+        raise ValueError("Local representation requires 36D absolute action/state.")
     if states_abs.ndim == 1:
         states_abs = states_abs[None, :]
     prev_abs = np.concatenate([states_abs[-1:, :], actions_abs[:-1, :]], axis=0)
-    joint_abs = actions_abs[:, :SEED_JOINT_DIM]
-    joint_delta = joint_abs - prev_abs[:, :SEED_JOINT_DIM]
+    joint_abs = actions_abs[:, :JOINT_DIM]
+    joint_delta = joint_abs - prev_abs[:, :JOINT_DIM]
     root_delta_local = local_delta_from_world(
         prev_abs[:, 29:32], actions_abs[:, 29:32], prev_abs[:, 32:36]
     )
     root_delta_local_xy = root_delta_local[:, :2]
-    root_rot5_delta = quat_delta_to_textop_rot5(prev_abs[:, 32:36], actions_abs[:, 32:36])
+    root_rot5_delta = quat_delta_to_local_rot5(prev_abs[:, 32:36], actions_abs[:, 32:36])
     root_height = actions_abs[:, 31:32]
     foot_contact = estimate_two_foot_contacts(joint_delta, root_delta_local)
     return np.concatenate(
@@ -256,20 +256,20 @@ def build_seed_textop_action(actions_abs: np.ndarray, states_abs: np.ndarray) ->
     ).astype(np.float32)
 
 
-def build_seed_textop_state(states_abs: np.ndarray) -> np.ndarray:
+def build_local_state(states_abs: np.ndarray) -> np.ndarray:
     states_abs = np.asarray(states_abs, dtype=np.float32)
-    if states_abs.shape[-1] != SEED_ABS_DIM:
-        raise ValueError("TextOp SEED state representation requires 36D absolute state.")
+    if states_abs.shape[-1] != POSE_DIM:
+        raise ValueError("Local state representation requires 36D absolute state.")
     if states_abs.ndim == 1:
         states_abs = states_abs[None, :]
     prev_abs = np.concatenate([states_abs[:1, :], states_abs[:-1, :]], axis=0)
-    joint_abs = states_abs[:, :SEED_JOINT_DIM]
-    joint_delta = joint_abs - prev_abs[:, :SEED_JOINT_DIM]
+    joint_abs = states_abs[:, :JOINT_DIM]
+    joint_delta = joint_abs - prev_abs[:, :JOINT_DIM]
     root_delta_local = local_delta_from_world(
         prev_abs[:, 29:32], states_abs[:, 29:32], prev_abs[:, 32:36]
     )
     root_delta_local_xy = root_delta_local[:, :2]
-    root_rot5 = quat_delta_to_textop_rot5(prev_abs[:, 32:36], states_abs[:, 32:36])
+    root_rot5 = quat_delta_to_local_rot5(prev_abs[:, 32:36], states_abs[:, 32:36])
     root_height = states_abs[:, 31:32]
     foot_contact = estimate_two_foot_contacts(joint_delta, root_delta_local)
     return np.concatenate(
@@ -277,24 +277,20 @@ def build_seed_textop_state(states_abs: np.ndarray) -> np.ndarray:
     ).astype(np.float32)
 
 
-def recover_seed_abs_from_textop_action(
-    features: np.ndarray, current_abs: np.ndarray
-) -> np.ndarray:
+def recover_pose_from_local_action(features: np.ndarray, current_abs: np.ndarray) -> np.ndarray:
     features = np.asarray(features, dtype=np.float32)
     current_abs = np.asarray(current_abs, dtype=np.float32).copy()
-    if features.shape[-1] != SEED_TEXTOP_ACTION_DIM:
-        raise ValueError(
-            f"Expected textop action dim {SEED_TEXTOP_ACTION_DIM}, got {features.shape[-1]}"
-        )
-    if current_abs.shape[-1] != SEED_ABS_DIM:
-        raise ValueError(f"Expected current_abs dim {SEED_ABS_DIM}, got {current_abs.shape[-1]}")
+    if features.shape[-1] != LOCAL_ACTION_DIM:
+        raise ValueError(f"Expected local action dim {LOCAL_ACTION_DIM}, got {features.shape[-1]}")
+    if current_abs.shape[-1] != POSE_DIM:
+        raise ValueError(f"Expected current_abs dim {POSE_DIM}, got {current_abs.shape[-1]}")
     frames = []
     prev_abs = current_abs.copy()
     for feat in features:
-        joint_abs = feat[TEXTOP_JOINT_ABS]
-        root_delta_local_xy = feat[TEXTOP_ROOT_DELTA_LOCAL_XY]
-        root_rot_delta = feat[TEXTOP_ROOT_ROT5_DELTA]
-        root_height = feat[TEXTOP_ROOT_HEIGHT][0]
+        joint_abs = feat[LOCAL_JOINT_ABS]
+        root_delta_local_xy = feat[LOCAL_ROOT_DELTA_LOCAL_XY]
+        root_rot_delta = feat[LOCAL_ROOT_ROT5_DELTA]
+        root_height = feat[LOCAL_ROOT_HEIGHT][0]
         root_delta_local = np.array(
             [root_delta_local_xy[0], root_delta_local_xy[1], 0.0], dtype=np.float32
         )

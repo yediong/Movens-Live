@@ -3,7 +3,7 @@ import pytest
 
 from movens_live.data.motion_repr40 import (
     encode_root40,
-    recover_seed_abs_from_root40_action,
+    recover_pose_from_root40_action,
     reencode_root40_prefix,
     choose_heading_anchor,
 )
@@ -26,7 +26,7 @@ def test_rtc_tail_survives_heading_change():
     tail = reencode_root40_prefix(
         encoded, current, anchor, new, next_anchor, start_index=20, length=10
     )
-    reconstructed = recover_seed_abs_from_root40_action(tail, new, next_anchor)
+    reconstructed = recover_pose_from_root40_action(tail, new, next_anchor)
     np.testing.assert_allclose(reconstructed, poses[20:], atol=2e-6)
 
 

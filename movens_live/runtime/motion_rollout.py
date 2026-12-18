@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, List
 import numpy as np
 import torch
 from movens_live.data.full_duplex_timing import ACTION_CHUNK_FRAMES, RTC_PREFIX_FRAMES
-from movens_live.data.motion_repr import SEED_ABS_DIM, build_seed_textop_state
+from movens_live.data.motion_repr import POSE_DIM, build_local_state
 
 if TYPE_CHECKING:
     from movens_live.models.motion_branch import MotionBranch, FullDuplexStreamCondition
@@ -117,17 +117,15 @@ def normalize_quaternion_rows(motion_abs: np.ndarray) -> np.ndarray:
 
 
 def build_model_states_from_abs(
-    state_history_abs: List[np.ndarray], *, textop_actions: bool, odim: int
+    state_history_abs: List[np.ndarray], *, local_actions: bool, odim: int
 ) -> np.ndarray:
     states_abs = np.stack(state_history_abs, axis=0).astype(np.float32)
-    if textop_actions and odim == 40:
+    if local_actions and odim == 40:
         from movens_live.data.motion_repr40 import build_root40_state
 
-        states = build_root40_state(states_abs[:, :SEED_ABS_DIM])
+        states = build_root40_state(states_abs[:, :POSE_DIM])
     else:
-        states = (
-            build_seed_textop_state(states_abs[:, :SEED_ABS_DIM]) if textop_actions else states_abs
-        )
+        states = build_local_state(states_abs[:, :POSE_DIM]) if local_actions else states_abs
     if states.shape[-1] < odim:
         pad = np.zeros((states.shape[0], odim - states.shape[-1]), dtype=np.float32)
         states = np.concatenate([states, pad], axis=-1)
@@ -145,15 +143,15 @@ def clamp_generated_actions(prediction, known_prefix=None):
 
 
 def decode_action_chunk(normalized, current_abs, field):
-    from movens_live.data.motion_repr import recover_seed_abs_from_textop_action
+    from movens_live.data.motion_repr import recover_pose_from_local_action
 
     raw = np.asarray(field.denormalize(normalized), np.float32)
     if raw.shape[-1] == 40:
-        from movens_live.data.motion_repr40 import recover_seed_abs_from_root40_action
+        from movens_live.data.motion_repr40 import recover_pose_from_root40_action
 
-        result = recover_seed_abs_from_root40_action(raw, current_abs)
+        result = recover_pose_from_root40_action(raw, current_abs)
     elif raw.shape[-1] == 39:
-        result = recover_seed_abs_from_textop_action(raw, current_abs)
+        result = recover_pose_from_local_action(raw, current_abs)
     else:
         raise ValueError(f"Unsupported action dimension: {raw.shape[-1]}")
     return normalize_quaternion_rows(result)

@@ -110,11 +110,10 @@
   "data": {
     "transform": {
       "repack": {
-        "dataset_name": "seed-g1",
+        "dataset_name": "movens-g1",
         "action_chunk_size": 30,
         "rtc_prefix_frames": 10,
         "use_delta_actions": false,
-        "textop_actions": true,
         "root40_actions": true,
         "root_delta_actions": false,
         "num_past_frames": 0,

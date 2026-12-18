@@ -3,9 +3,10 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
+from movens_live.artifacts import check_pose
 from movens_live.checkpoint import load_model
 from movens_live.config.io import load_config
-from movens_live.data.qwen_streaming_audio import prepare_qwen_streaming_audio_window
+from movens_live.data.streaming_audio import prepare_streaming_audio_window
 from movens_live.data.live_multimodal_overlay import live_audio_packet
 from .motion_rollout import (
     _flow_action,
@@ -20,8 +21,6 @@ from .vision import PairEncoder, pixels_batch
 
 
 class StreamingPolicy:
-    """One causal session. Each packet yields 20 poses at 50 Hz."""
-
     def __init__(
         self,
         checkpoint,
@@ -33,14 +32,12 @@ class StreamingPolicy:
         speech_output=None,
     ):
         self.config = load_config(Path(checkpoint) / "config.json")
+        self.current = check_pose(initial_state).copy()
         self.device = torch.device(device)
         torch.cuda.set_device(self.device)
         self.model = load_model(checkpoint, device=device, config=self.config, backbone=backbone)
         self.field = self.config.data.transform.field
         self.generator = torch.Generator(device=self.device).manual_seed(seed)
-        self.current = np.asarray(initial_state, dtype=np.float32).copy()
-        if self.current.shape != (36,):
-            raise ValueError("Initial state must contain 29 joints, xyz and quaternion wxyz")
         self.cache = self.model.begin_source(["session"])
         self.index, self.progress, self.duration = 0, 0, 1000
         self.known, self.old_control, self.vision = None, None, None
@@ -55,7 +52,7 @@ class StreamingPolicy:
 
     @torch.inference_mode()
     def step(self, audio, frames=None, *, seconds):
-        features = prepare_qwen_streaming_audio_window(
+        features = prepare_streaming_audio_window(
             self.model.vlm_processor, audio, first_window=self.index == 0
         )
         packet = live_audio_packet(
@@ -100,7 +97,7 @@ class StreamingPolicy:
             if control == 1
             else _stationary_future_progress(1000)
         )
-        state = build_model_states_from_abs([self.current], textop_actions=True, odim=40)
+        state = build_model_states_from_abs([self.current], local_actions=True, odim=40)
         if self.field.normalize_state:
             state = self.field.normalize_state_func(state)
         prediction = _flow_action(

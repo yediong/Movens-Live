@@ -124,7 +124,7 @@ def install_token_rows(model, *, arm):
         torch.manual_seed(94117)
         initial = torch.randn(rows.weight.shape, dtype=torch.float32) * 0.02
     if anchors is not None:
-        initial = anchors.cpu()
+        initial = anchors
     with torch.no_grad():
         rows.weight.copy_(initial.to(rows.weight.device))
     model.control_condition_embedding = rows

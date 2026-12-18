@@ -80,7 +80,8 @@ def pixels_batch(processor, frames, batch_size):
         size={"shortest_edge": 224**2, "longest_edge": 224**2},
         return_tensors="pt",
     )
-    return inputs["pixel_values_videos"].to(dtype=torch.bfloat16).pin_memory()
+    pixels = inputs["pixel_values_videos"].to(dtype=torch.bfloat16)
+    return pixels.pin_memory() if torch.cuda.is_available() else pixels
 
 
 class PairEncoder:

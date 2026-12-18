@@ -14,7 +14,7 @@ import torch.distributed as dist
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Sampler
 from movens_live.models.motion_branch import MotionBranch, QwenStreamingKVCache, SemanticKVCache
-from movens_live.data.qwen_streaming_audio import (
+from movens_live.data.streaming_audio import (
     INSTRUCTION_RECENCY_AUX_QUERIES,
     INSTRUCTION_RECENCY_SLOT_IDS,
 )
@@ -32,6 +32,7 @@ from movens_live.training.flow_matching import FlowMatchingTrainer
 from movens_live.data.speech_visual_qa_dataset import bind_speech_batch, modality_batches
 from movens_live.models.movens import speech_auxiliary_losses
 from movens_live.training.trainer import worker_init_fn
+from movens_live.artifacts import BACKBONE, delta_keys
 from movens_live.utils import initialize_overwatch
 
 overwatch = initialize_overwatch(__name__)
@@ -1230,13 +1231,9 @@ class FullDuplexTrainer(FlowMatchingTrainer):
         if not qwen_streaming:
             raise ValueError("Movens-Live formal training requires streaming_qwen_enabled=True")
         if self.model.vlm_model is None:
-            raise ValueError(
-                "Movens-Live requires the online Qwen backbone; MOVENS_SKIP_VLM_MODEL must be disabled"
-            )
+            raise ValueError("Movens-Live requires the online backbone")
         if not bool(self.model_cfg.tune_vlm):
-            raise ValueError(
-                "Movens-Live formal ablation requires tune_vlm=True so the selected Qwen decoder layers can adapt"
-            )
+            raise ValueError("Set tune_vlm=True to train the decoder tail")
         if bool(self.model_cfg.gradient_checkpointing):
             raise ValueError(
                 "Qwen gradient checkpointing disables use_cache in Transformers. Set model.gradient_checkpointing=False; Movens-Live bounds the Qwen graph with qwen_kv_gradient_horizon_windows instead."
@@ -1558,40 +1555,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
 
     @staticmethod
     def _movens_delta_keys(model: MotionBranch) -> set[str]:
-        cfg = getattr(model, "_staged_model_cfg", None)
-        if cfg is None:
-            trainable_qwen = {
-                name
-                for (name, p) in model.named_parameters()
-                if name.startswith("vlm_model.") and p.requires_grad
-            }
-        else:
-            layers = model.vlm_model.model.layers
-            last = int(cfg.streaming_qwen_trainable_last_layers)
-            trainable_qwen = {
-                name
-                for (name, _) in model.named_parameters()
-                if any(
-                    (
-                        name.startswith(f"vlm_model.model.layers.{i}.")
-                        for i in range(len(layers) - last, len(layers))
-                    )
-                )
-                or (
-                    cfg.streaming_qwen_train_final_norm and name.startswith("vlm_model.model.norm.")
-                )
-            }
-        qa = getattr(model, "qa_model", None)
-        qa_delta = set() if qa is None else {"qa_model." + k for k in qa.delta_keys}
-        return {
-            name
-            for name in model.state_dict()
-            if name in qa_delta
-            or (
-                not name.startswith("qa_model.")
-                and (not name.startswith("vlm_model.") or name in trainable_qwen)
-            )
-        }
+        return delta_keys(model)
 
     def _build_movens_checkpoint_contract(
         self, *, semantics_version, stationary_root_height_loss_weight
@@ -1652,7 +1616,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
                     os.path.join(output_dir, "model.safetensors"),
                     metadata={
                         "format": "movens_qwen_serial_delta_v1",
-                        "base_model": str(self.model_cfg.model_name_or_path),
+                        "base_model": BACKBONE,
                     },
                 )
                 with open(
@@ -2385,7 +2349,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
     ) -> dict[str, torch.Tensor]:
         if target.shape[-1] not in (39, 40):
             raise ValueError(
-                f"Temporal smoothness requires TextOp39 or Root40 actions, got D={target.shape[-1]}"
+                f"Temporal smoothness requires Local39 or Root40 actions, got D={target.shape[-1]}"
             )
         velocity = cls._temporal_difference_loss_per_sample_by_dim(
             predicted_target, target, known_prefix, target_mask, order=1
@@ -2446,7 +2410,7 @@ class FullDuplexTrainer(FlowMatchingTrainer):
     ) -> dict[str, torch.Tensor]:
         if target.shape[-1] not in (39, 40):
             raise ValueError(
-                f"Temporal smoothness requires TextOp39 or Root40 actions, got D={target.shape[-1]}"
+                f"Temporal smoothness requires Local39 or Root40 actions, got D={target.shape[-1]}"
             )
         velocity = cls._full_temporal_difference_loss_per_sample_by_dim(
             predicted, target, valid_mask, order=1

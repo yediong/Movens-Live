@@ -46,7 +46,7 @@ class TrainingConfig(TrainConfig):
 
 
 class DynamicDataTransform(DataTransform):
-    repack: pt.SeedPosttrainRepackTransform
+    repack: pt.MotionRepackTransform
     field: pt.ActionStateTransform
     model: pt.MotionModelTransform
 

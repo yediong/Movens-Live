@@ -5,6 +5,7 @@ from transformers import Qwen2_5OmniProcessor, Qwen2_5OmniThinkerForConditionalG
 from diffusers import FlowMatchEulerDiscreteScheduler
 
 from .config.io import load_config
+from .artifacts import delta_keys
 from .models.movens import MovensLive
 from .models.interaction.runtime import ArchitectureSpec, ArchitectureRuntime
 from .models.interaction.control_tokens import install_token_rows, enable_packet_write
@@ -40,25 +41,8 @@ def load_model(checkpoint, *, device="cuda:0", config=None, backbone=None):
 
 def load_delta(model, checkpoint):
     checkpoint = Path(checkpoint)
-    layers = model.vlm_model.model.layers
+    expected = delta_keys(model)
     state = load_file(str(checkpoint / "model.safetensors"))
-    speech_keys = {"qa_model." + key for key in model.qa_model.delta_keys}
-    expected = {
-        key
-        for key in model.state_dict()
-        if key in speech_keys
-        or (
-            not key.startswith("qa_model.")
-            and (
-                not key.startswith("vlm_model.")
-                or any(
-                    key.startswith(f"vlm_model.model.layers.{i}.")
-                    for i in range(len(layers) - 8, len(layers))
-                )
-                or key.startswith("vlm_model.model.norm.")
-            )
-        )
-    }
     if state.keys() != expected:
         raise ValueError(
             f"Checkpoint tensors differ: missing={expected - state.keys()}, unexpected={state.keys() - expected}"

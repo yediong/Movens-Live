@@ -36,7 +36,7 @@ def architecture_contract(model_cfg) -> dict:
         qwen_trainable_master_fp32=False,
     )
     contract = {} if legacy else {"staged_architecture_v1": values}
-    if getattr(model_cfg, "action_representation", "textop39") == "root40_v1":
+    if getattr(model_cfg, "action_representation", "local39") == "root40_v1":
         contract["motion_representation_v1"] = {
             "id": "root40_v1",
             "anchor": "observed_state_heading",

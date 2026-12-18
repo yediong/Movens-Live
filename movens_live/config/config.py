@@ -2,7 +2,6 @@ from __future__ import annotations
 import os
 from typing_extensions import Self
 from pydantic import BaseModel, Field, model_validator
-import os
 from typing import Any
 from pathlib import Path
 import datetime
@@ -42,7 +41,7 @@ class TrainConfig(BaseModel):
     num_workers: int = 8
     val_num_workers: int | None = None
     overfit_single_batch: bool = False
-    name: str = "human3d"
+    name: str = "full_duplex"
     lora: bool = False
     output_dir: str = ".runs"
     gradient_accumulation_steps: int = 1
