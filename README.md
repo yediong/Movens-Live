@@ -10,8 +10,9 @@
   <a href="https://movens-live.github.io/#tasks"><img src="docs/assets/links/tasks.svg" alt="Task gallery"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="docs/assets/links/code.svg" alt="GitHub code"></a>
   <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="docs/assets/links/paper.svg" alt="Paper (PDF)"></a>
-  <a href="https://movens-live.github.io/#benchmark"><img src="docs/assets/links/benchmark.svg" alt="Movens-Duplex benchmark"></a>
-  <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model checkpoints"></a>
+  <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model weights"></a>
+  <picture><img src="docs/assets/links/dataset.svg" alt="Dataset"></picture>
+  <picture><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></picture>
 </p>
 
 [简体中文](docs/README.zh-CN.md)
@@ -161,7 +162,7 @@ The code uses [Apache 2.0](LICENSE) (see [NOTICE](NOTICE)). Model weights use a 
 ```bibtex
 @misc{ye2026movenslive,
   title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Wang, Qizhou and Li, Yunfei and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
   year   = {2026},
   url    = {https://movens-live.github.io/}
 }

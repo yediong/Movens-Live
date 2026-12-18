@@ -10,8 +10,9 @@
   <a href="https://movens-live.github.io/#tasks"><img src="assets/links/tasks-zh.svg" alt="任务示例"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="assets/links/code-zh.svg" alt="GitHub 代码"></a>
   <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="assets/links/paper-zh.svg" alt="论文"></a>
-  <a href="https://movens-live.github.io/#benchmark"><img src="assets/links/benchmark-zh.svg" alt="Movens-Duplex 评测"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
+  <picture><img src="assets/links/dataset-zh.svg" alt="数据集"></picture>
+  <picture><img src="assets/links/benchmark-zh.svg" alt="评测基准"></picture>
 </p>
 
 [English](../README.md)
@@ -161,7 +162,7 @@ python scripts/sim2sim.py --checkpoint checkpoints/Movens-Live \
 ```bibtex
 @misc{ye2026movenslive,
   title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Wang, Qizhou and Li, Yunfei and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
   year   = {2026},
   url    = {https://movens-live.github.io/}
 }
