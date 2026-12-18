@@ -61,9 +61,6 @@
 - [x] 训练代码与配置 · [train.py](train.py) · [train.json](configs/train.json)
 - [x] 关节与根节点轨迹误差评测 · [evaluate.py](evaluate.py)
 - [x] 宇树 G1 动作回放（MuJoCo） · [render.py](render.py)
-
-**Movens-Live** · 待发布
-
 - [ ] 闭环仿真部署（Sim2Sim）
 - [ ] 宇树 G1 真机部署（Sim2Real）
 
