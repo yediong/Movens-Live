@@ -55,9 +55,9 @@
 
 - [x] 预训练权重
 - [x] 训练与推理代码
-- [x] 轨迹评测与 MuJoCo 动作回放
+- [x] 模型评测
+- [x] MuJoCo 闭环仿真验证（Sim2Sim）
 - [ ] Movens-Duplex 数据集与评测基准
-- [ ] 闭环仿真部署（Sim2Sim）
 - [ ] 宇树 G1 真机部署（Sim2Real）
 
 ## 目录
@@ -67,7 +67,7 @@
 - [3. 离线推理](#3-离线推理)
 - [4. 训练](#4-训练)
 - [5. 评测](#5-评测)
-- [6. MuJoCo 回放](#6-mujoco-回放)
+- [6. 仿真部署](#6-仿真部署)
 - [许可](#许可)
 - [引用](#引用)
 
@@ -109,6 +109,14 @@ python infer.py --checkpoint checkpoints/Movens-Live \
 
 结果保存在 `outputs/demo/`，包括动作 `motion.npy`（50 Hz）、语音 `speech.wav`（24 kHz）和交互记录 `events.json`。
 
+下载 [G1 场景](docs/guide.zh-CN.md#scene)后，可将动作和语音渲染为视频。
+
+```bash
+python render.py --motion outputs/demo/motion.npy \
+  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
+  --audio outputs/demo/speech.wav --output outputs/demo.mp4
+```
+
 ## 4. 训练
 
 按[数据格式](docs/data.zh-CN.md)准备训练与验证会话。以下示例使用八张显卡。
@@ -122,7 +130,7 @@ torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
 
 ## 5. 评测
 
-在验证集上计算损失，或比较两条时间对齐的轨迹。
+`validation` 计算验证集损失。`trajectory` 将预测动作与参考动作逐帧对比，计算关节角误差和根节点位姿误差。
 
 ```bash
 python evaluate.py validation --checkpoint checkpoints/Movens-Live \
@@ -131,15 +139,11 @@ python evaluate.py validation --checkpoint checkpoints/Movens-Live \
 python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
-## 6. MuJoCo 回放
+## 6. 仿真部署
 
-下载 [G1 的 29 自由度场景](docs/guide.zh-CN.md#scene)后逐帧回放动作。
+Movens-Live 在线处理预录的音视频，全身控制器以 50 Hz 驱动仿真中的宇树 G1 跟踪预测动作。MuJoCo 以 200 Hz 更新机器人状态，并将跟踪后的关节角和基座位姿反馈给模型，用于下一轮推理。
 
-```bash
-python render.py --motion outputs/demo/motion.npy \
-  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
-  --audio outputs/demo/speech.wav --output outputs/demo.mp4
-```
+本仓库未包含闭环部署脚本。
 
 ## 许可
 

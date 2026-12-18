@@ -55,9 +55,9 @@
 
 - [x] Pretrained weights
 - [x] Training and inference code
-- [x] Trajectory evaluation and MuJoCo playback
+- [x] Evaluation
+- [x] Closed-loop Sim2Sim tests in MuJoCo
 - [ ] Movens-Duplex dataset and benchmark
-- [ ] Sim2Sim deployment
 - [ ] Sim2Real deployment on Unitree G1
 
 ## Table of Contents
@@ -67,7 +67,7 @@
 - [3. Offline Inference](#3-offline-inference)
 - [4. Training](#4-training)
 - [5. Evaluation](#5-evaluation)
-- [6. MuJoCo Playback](#6-mujoco-playback)
+- [6. Sim2Sim](#6-sim2sim)
 - [License](#license)
 - [Citation](#citation)
 
@@ -109,6 +109,14 @@ python infer.py --checkpoint checkpoints/Movens-Live \
 
 Outputs in `outputs/demo/` include `motion.npy` (50 Hz), `speech.wav` (24 kHz) and `events.json`.
 
+Download the [G1 scene](docs/guide.md#scene) to render the motion and speech as an MP4.
+
+```bash
+python render.py --motion outputs/demo/motion.npy \
+  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
+  --audio outputs/demo/speech.wav --output outputs/demo.mp4
+```
+
 ## 4. Training
 
 Prepare [training and validation sessions](docs/data.md) before launching the eight-GPU run.
@@ -122,7 +130,7 @@ torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
 
 ## 5. Evaluation
 
-Validate on prepared sessions or compare two time-aligned trajectories.
+`validation` reports loss on the validation set. `trajectory` measures joint and root pose errors against a frame-aligned reference.
 
 ```bash
 python evaluate.py validation --checkpoint checkpoints/Movens-Live \
@@ -131,15 +139,11 @@ python evaluate.py validation --checkpoint checkpoints/Movens-Live \
 python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
-## 6. MuJoCo Playback
+## 6. Sim2Sim
 
-Download the [29-DoF G1 scene](docs/guide.md#scene) for kinematic playback.
+We streamed recorded audio and video to Movens-Live. A 50 Hz whole-body controller tracked the predicted motion on a simulated Unitree G1. MuJoCo ran at 200 Hz and supplied the joint angles and base pose for the next prediction.
 
-```bash
-python render.py --motion outputs/demo/motion.npy \
-  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
-  --audio outputs/demo/speech.wav --output outputs/demo.mp4
-```
+The Sim2Sim deployment scripts are not included in this repository.
 
 ## License
 
