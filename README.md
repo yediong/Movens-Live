@@ -53,18 +53,12 @@
 
 ## TODO
 
-- [x] Streaming speech and whole-body motion generation
-- [x] Offline inference from audio and optional video
-- [x] Pretrained model weights
-- [x] Training code and configuration
-- [x] Joint and root trajectory metrics
-- [x] G1 motion playback in MuJoCo
-- [ ] Closed-loop simulation deployment (Sim2Sim)
-- [ ] Real-world deployment on Unitree G1 (Sim2Real)
-- [ ] Movens-Duplex training and validation sets
-- [ ] Data preprocessing scripts
-- [ ] Movens-Duplex test set
-- [ ] Benchmark evaluation scripts
+- [x] Pretrained weights
+- [x] Training and inference code
+- [x] Trajectory evaluation and MuJoCo playback
+- [ ] Movens-Duplex dataset and benchmark
+- [ ] Sim2Sim deployment
+- [ ] Sim2Real deployment on Unitree G1
 
 ## Table of Contents
 
