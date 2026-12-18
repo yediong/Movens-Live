@@ -13,7 +13,7 @@ from movens_live.config.io import load_config
 from movens_live.data.prepared import PreparedSessions
 from movens_live.runtime.rollout import body_metrics
 from movens_live.training.trainer import Trainer
-from render import load_motion
+from scripts.render import load_motion
 from scripts.check_release import check_data
 from scripts.export_checkpoint import export
 

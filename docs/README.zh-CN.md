@@ -5,19 +5,19 @@
 ### 人形机器人全双工交互：语音与全身动作同步生成
 
 <p>
-  <a href="https://movens-live.github.io/"><img src="docs/assets/links/project-zh.svg" alt="项目主页"></a>
-  <a href="https://movens-live.github.io/#video"><img src="docs/assets/links/demo-zh.svg" alt="真机演示"></a>
-  <a href="https://movens-live.github.io/#tasks"><img src="docs/assets/links/tasks-zh.svg" alt="任务示例"></a>
-  <a href="https://github.com/yediong/Movens-Live"><img src="docs/assets/links/code-zh.svg" alt="GitHub 代码"></a>
-  <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="docs/assets/links/paper-zh.svg" alt="论文"></a>
-  <a href="https://movens-live.github.io/#benchmark"><img src="docs/assets/links/benchmark-zh.svg" alt="Movens-Duplex 评测"></a>
-  <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model-zh.svg" alt="模型权重"></a>
+  <a href="https://movens-live.github.io/"><img src="assets/links/project-zh.svg" alt="项目主页"></a>
+  <a href="https://movens-live.github.io/#video"><img src="assets/links/demo-zh.svg" alt="真机演示"></a>
+  <a href="https://movens-live.github.io/#tasks"><img src="assets/links/tasks-zh.svg" alt="任务示例"></a>
+  <a href="https://github.com/yediong/Movens-Live"><img src="assets/links/code-zh.svg" alt="GitHub 代码"></a>
+  <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="assets/links/paper-zh.svg" alt="论文"></a>
+  <a href="https://movens-live.github.io/#benchmark"><img src="assets/links/benchmark-zh.svg" alt="Movens-Duplex 评测"></a>
+  <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
 </p>
 
-[English](README.md)
+[English](../README.md)
 
 <p>
-  <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>
+  <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>
 </p>
 
 </div>
@@ -32,9 +32,9 @@
   <td align="center" width="33%"><b>听者反馈</b></td>
 </tr>
 <tr>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/static/videos/movens-live_demo.mp4#t=109.1,123.5"><img src="docs/assets/turn-taking-zh.gif" width="100%" alt="用户问完后，机器人一边后退，一边回答“你手里拿着一台电脑。”"></a></td>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=interruption&amp;clip=06#tasks"><img src="docs/assets/interruption-zh.gif" width="100%" alt="机器人正在做削菜动作，听到新指令后改为向右跳"></a></td>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=backchannel&amp;clip=04#tasks"><img src="docs/assets/backchannel-zh.gif" width="100%" alt="听到简短的附和声，机器人继续完成举手动作"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/static/videos/movens-live_demo.mp4#t=109.1,123.5"><img src="assets/turn-taking-zh.gif" width="100%" alt="用户问完后，机器人一边后退，一边回答“你手里拿着一台电脑。”"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=interruption&amp;clip=06#tasks"><img src="assets/interruption-zh.gif" width="100%" alt="机器人正在做削菜动作，听到新指令后改为向右跳"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=backchannel&amp;clip=04#tasks"><img src="assets/backchannel-zh.gif" width="100%" alt="听到简短的附和声，机器人继续完成举手动作"></a></td>
 </tr>
 <tr>
   <td align="center" width="33%"><b>句中停顿</b></td>
@@ -42,9 +42,9 @@
   <td align="center" width="33%"><b>第三方语音</b></td>
 </tr>
 <tr>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=pause&amp;clip=07#tasks"><img src="docs/assets/pause-zh.gif" width="100%" alt="等用户停顿后补完指令，机器人开始跳街舞"></a></td>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=hesitation&amp;clip=03#tasks"><img src="docs/assets/hesitation-zh.gif" width="100%" alt="用户改口后，机器人按照最后的要求摊手耸肩"></a></td>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=third-party&amp;clip=04#tasks"><img src="docs/assets/third-party-zh.gif" width="100%" alt="旁人正在交谈，机器人听从指令敬礼"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=pause&amp;clip=07#tasks"><img src="assets/pause-zh.gif" width="100%" alt="等用户停顿后补完指令，机器人开始跳街舞"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=hesitation&amp;clip=03#tasks"><img src="assets/hesitation-zh.gif" width="100%" alt="用户改口后，机器人按照最后的要求摊手耸肩"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/?task=third-party&amp;clip=04#tasks"><img src="assets/third-party-zh.gif" width="100%" alt="旁人正在交谈，机器人听从指令敬礼"></a></td>
 </tr>
 </table>
 </div>
@@ -98,10 +98,10 @@ hf download Tinghong-Ye66/Movens-Live --local-dir checkpoints/Movens-Live
 
 ## 3. 离线推理
 
-准备一段 `input.wav` 录音，或使用[示例音频](docs/guide.zh-CN.md#sample)。如有同步视频，加上 `--video camera.mp4`。
+准备一段 `input.wav` 录音，或使用[示例音频](guide.zh-CN.md#sample)。如有同步视频，加上 `--video camera.mp4`。
 
 ```bash
-python infer.py --checkpoint checkpoints/Movens-Live \
+python scripts/infer.py --checkpoint checkpoints/Movens-Live \
   --backbone checkpoints/Qwen2.5-Omni-3B \
   --initial-state checkpoints/Movens-Live/initial_state.npy \
   --audio input.wav --output outputs/demo
@@ -109,34 +109,34 @@ python infer.py --checkpoint checkpoints/Movens-Live \
 
 结果保存在 `outputs/demo/`，包括动作 `motion.npy`（50 Hz）、语音 `speech.wav`（24 kHz）和交互记录 `events.json`。
 
-下载 [G1 场景](docs/guide.zh-CN.md#scene)后，可将动作和语音渲染为视频。
+下载 [G1 场景](guide.zh-CN.md#scene)后，可将动作和语音渲染为视频。
 
 ```bash
-python render.py --motion outputs/demo/motion.npy \
+python scripts/render.py --motion outputs/demo/motion.npy \
   --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
   --audio outputs/demo/speech.wav --output outputs/demo.mp4
 ```
 
 ## 4. 训练
 
-按[数据格式](docs/data.zh-CN.md)准备训练与验证会话。以下示例使用八张显卡。
+按[数据格式](data.zh-CN.md)准备训练与验证会话。以下示例使用八张显卡。
 
 ```bash
-torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
+torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 ```
 
-[导出推理权重](docs/guide.zh-CN.md#export)
+[导出推理权重](guide.zh-CN.md#export)
 
 ## 5. 评测
 
 `validation` 计算验证集损失。`trajectory` 将预测动作与参考动作逐帧对比，计算关节角误差和根节点位姿误差。
 
 ```bash
-python evaluate.py validation --checkpoint checkpoints/Movens-Live \
+python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 
-python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
+python scripts/evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
 ## 6. 仿真部署
@@ -147,7 +147,7 @@ Movens-Live 在线处理预录的音视频，全身控制器以 50 Hz 驱动仿�
 
 ## 许可
 
-代码采用 [Apache 2.0](LICENSE) 许可，第三方声明见 [NOTICE](NOTICE)。模型权重适用[研究许可](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE)。
+代码采用 [Apache 2.0](../LICENSE) 许可，第三方声明见 [NOTICE](../NOTICE)。模型权重适用[研究许可](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/LICENSE)。
 
 ## 引用
 

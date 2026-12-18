@@ -14,7 +14,7 @@
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model checkpoints"></a>
 </p>
 
-[简体中文](README.zh-CN.md)
+[简体中文](docs/README.zh-CN.md)
 
 <p>
   <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="Figure 1. Movens-Live interaction, benchmark and timeline"></a>
@@ -101,7 +101,7 @@ The public weights were updated after the paper experiments and are for inferenc
 Use your own `input.wav` or [try a sample](docs/guide.md#sample). Add `--video camera.mp4` for synchronized video.
 
 ```bash
-python infer.py --checkpoint checkpoints/Movens-Live \
+python scripts/infer.py --checkpoint checkpoints/Movens-Live \
   --backbone checkpoints/Qwen2.5-Omni-3B \
   --initial-state checkpoints/Movens-Live/initial_state.npy \
   --audio input.wav --output outputs/demo
@@ -112,7 +112,7 @@ Outputs in `outputs/demo/` include `motion.npy` (50 Hz), `speech.wav` (24 kHz) a
 Download the [G1 scene](docs/guide.md#scene) to render the motion and speech as an MP4.
 
 ```bash
-python render.py --motion outputs/demo/motion.npy \
+python scripts/render.py --motion outputs/demo/motion.npy \
   --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
   --audio outputs/demo/speech.wav --output outputs/demo.mp4
 ```
@@ -122,7 +122,7 @@ python render.py --motion outputs/demo/motion.npy \
 Prepare [training and validation sessions](docs/data.md) before launching the eight-GPU run.
 
 ```bash
-torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
+torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 ```
 
@@ -133,10 +133,10 @@ torchrun --standalone --nproc_per_node=8 train.py --config configs/train.json \
 `validation` reports loss on the validation set. `trajectory` measures joint and root pose errors against a frame-aligned reference.
 
 ```bash
-python evaluate.py validation --checkpoint checkpoints/Movens-Live \
+python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \
   --data data/prepared --backbone checkpoints/Qwen2.5-Omni-3B
 
-python evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
+python scripts/evaluate.py trajectory --prediction outputs/demo/motion.npy --reference reference.npy
 ```
 
 ## 6. Sim2Sim
