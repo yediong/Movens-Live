@@ -22,24 +22,24 @@
 
 </div>
 
-**Movens-Live** 让宇树 G1 在说话和运动时持续听取新指令。它可以边走边回答问题，被打断时切换动作，听到一声“嗯”则继续原来的动作。
+**Movens-Live** 让宇树 G1 在说话和运动时持续听取新指令。它会等用户问完再回答，听到新指令时切换动作，听到“嗯，对”这样的附和时继续原来的动作。
 
 <div align="center">
 <table>
 <tr>
-  <td align="center" width="33%"><b>边走边答</b></td>
-  <td align="center" width="33%"><b>中途打断</b></td>
-  <td align="center" width="33%"><b>简短附和</b></td>
+  <td align="center" width="33%"><b>话轮交替</b></td>
+  <td align="center" width="33%"><b>用户打断</b></td>
+  <td align="center" width="33%"><b>听者反馈</b></td>
 </tr>
 <tr>
-  <td align="center" width="33%"><a href="https://movens-live.github.io/static/videos/movens-live_demo.mp4#t=109.1,123.5"><img src="docs/assets/turn-taking-zh.gif" width="100%" alt="机器人一边后退，一边回答对方手里拿着什么"></a></td>
+  <td align="center" width="33%"><a href="https://movens-live.github.io/static/videos/movens-live_demo.mp4#t=109.1,123.5"><img src="docs/assets/turn-taking-zh.gif" width="100%" alt="用户问完后，机器人一边后退，一边回答“你手里拿着一台电脑。”"></a></td>
   <td align="center" width="33%"><a href="https://movens-live.github.io/?task=interruption&amp;clip=06#tasks"><img src="docs/assets/interruption-zh.gif" width="100%" alt="机器人正在做削菜动作，听到新指令后改为向右跳"></a></td>
   <td align="center" width="33%"><a href="https://movens-live.github.io/?task=backchannel&amp;clip=04#tasks"><img src="docs/assets/backchannel-zh.gif" width="100%" alt="听到简短的附和声，机器人继续完成举手动作"></a></td>
 </tr>
 <tr>
   <td align="center" width="33%"><b>句中停顿</b></td>
-  <td align="center" width="33%"><b>临时改口</b></td>
-  <td align="center" width="33%"><b>旁人说话</b></td>
+  <td align="center" width="33%"><b>犹豫与自我修正</b></td>
+  <td align="center" width="33%"><b>第三方语音</b></td>
 </tr>
 <tr>
   <td align="center" width="33%"><a href="https://movens-live.github.io/?task=pause&amp;clip=07#tasks"><img src="docs/assets/pause-zh.gif" width="100%" alt="等用户停顿后补完指令，机器人开始跳街舞"></a></td>
