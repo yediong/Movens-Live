@@ -35,3 +35,36 @@ class VideoFrames:
 
     def close(self):
         self.container.close()
+
+
+def read_audio(path):
+    from math import gcd
+
+    import soundfile as sf
+    from scipy.signal import resample_poly
+
+    wave, sr = sf.read(path, dtype="float32", always_2d=True)
+    if not len(wave) or not np.isfinite(wave).all():
+        raise ValueError("Input audio must be nonempty and finite")
+    wave = wave.mean(axis=1)
+    divisor = gcd(sr, 16000)
+    if sr != 16000:
+        wave = resample_poly(wave, 16000 // divisor, sr // divisor).astype(np.float32)
+    return wave
+
+
+def write_speech(output, answers, frames):
+    import soundfile as sf
+
+    from .speech_worker import schedule_speech
+
+    segments = schedule_speech(answers)
+    length = max(round(frames / 50 * 24000), max((x["end"] for x in segments), default=0))
+    playback = np.zeros(length, np.float32)
+    for segment in segments:
+        audio, _ = sf.read(output / "utterances" / segment["path"], dtype="float32")
+        playback[segment["start"] : segment["end"]] = audio[
+            segment["source_start"] : segment["source_end"]
+        ]
+    sf.write(output / "speech.wav", playback, 24000, subtype="FLOAT")
+    return segments

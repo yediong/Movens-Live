@@ -1,13 +1,15 @@
 from pathlib import Path
 from types import SimpleNamespace
+
 import numpy as np
 import torch
 
 from movens_live.artifacts import check_pose
 from movens_live.checkpoint import load_model
 from movens_live.config.io import load_config
-from movens_live.data.streaming_audio import prepare_streaming_audio_window
 from movens_live.data.live_multimodal_overlay import live_audio_packet
+from movens_live.data.streaming_audio import prepare_streaming_audio_window
+
 from .motion_rollout import (
     _flow_action,
     _stationary_future_progress,
@@ -40,7 +42,8 @@ class StreamingPolicy:
         self.generator = torch.Generator(device=self.device).manual_seed(seed)
         self.cache = self.model.begin_source(["session"])
         self.index, self.progress, self.duration = 0, 0, 1000
-        self.known, self.old_control, self.vision = None, None, None
+        self.old_control, self.vision = None, None
+        self.previous_actions = self.previous_origin = self.planned_motion = None
         self.debounce = ReplyDebounce()
         self.voice = None
         if speech_output is not None:
@@ -50,8 +53,20 @@ class StreamingPolicy:
                 self.model, self.config.model.model_name_or_path, speech_output
             )
 
+    def _motion_prefix(self, observed):
+        anchor = self.current
+        if observed is not None:
+            self.current = check_pose(observed).copy()
+            measured = self.current.copy()
+            measured[29:31] = anchor[29:31]
+            anchor = measured
+        if self.previous_actions is None:
+            return None
+        prefix = next_rtc_prefix(self.previous_actions, self.previous_origin, anchor, self.field)
+        return torch.as_tensor(prefix[None], device=self.device)
+
     @torch.inference_mode()
-    def step(self, audio, frames=None, *, seconds):
+    def step(self, audio, frames=None, *, seconds, observe=None):
         features = prepare_streaming_audio_window(
             self.model.vlm_processor, audio, first_window=self.index == 0
         )
@@ -97,25 +112,25 @@ class StreamingPolicy:
             if control == 1
             else _stationary_future_progress(1000)
         )
+        known = self._motion_prefix(observe() if observe is not None else None)
         state = build_model_states_from_abs([self.current], local_actions=True, odim=40)
         if self.field.normalize_state:
             state = self.field.normalize_state_func(state)
         prediction = _flow_action(
             self.model,
             condition,
-            known_prefix=self.known,
+            known_prefix=known,
             states=torch.as_tensor(state[None], device=self.device),
             future_progress=torch.as_tensor(future[None], device=self.device),
             num_inference_steps=10,
             generator=self.generator,
         )
-        prediction = clamp_generated_actions(prediction, self.known)
+        prediction = clamp_generated_actions(prediction, known)
         normalized = prediction[0].float().cpu().numpy()
         absolute = decode_action_chunk(normalized, self.current, self.field)
-        self.known = torch.as_tensor(
-            next_rtc_prefix(normalized, self.current, absolute[19], self.field)[None],
-            device=self.device,
-        )
+        self.previous_actions = normalized
+        self.previous_origin = self.current
+        self.planned_motion = absolute
         self.current = absolute[19].copy()
         if control == 1:
             self.progress += 20

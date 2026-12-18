@@ -56,7 +56,7 @@
 - [x] 预训练权重
 - [x] 训练与推理代码
 - [x] 模型评测
-- [x] MuJoCo 闭环仿真验证（Sim2Sim）
+- [x] MuJoCo 闭环仿真部署（Sim2Sim）
 - [ ] Movens-Duplex 数据集与评测基准
 - [ ] 宇树 G1 真机部署（Sim2Real）
 
@@ -141,9 +141,16 @@ python scripts/evaluate.py trajectory --prediction outputs/demo/motion.npy --ref
 
 ## 6. 仿真部署
 
-Movens-Live 在线处理预录的音视频，全身控制器以 50 Hz 驱动仿真中的宇树 G1 跟踪预测动作。MuJoCo 以 200 Hz 更新机器人状态，并将跟踪后的关节角和基座位姿反馈给模型，用于下一轮推理。
+首次运行前请[配置控制器](guide.zh-CN.md#sim2sim)。[仿真脚本](../scripts/sim2sim.py)在 MuJoCo 中运行宇树 G1，将跟踪后的关节角和基座位姿反馈给模型，用于下一轮预测。
 
-本仓库未包含闭环部署脚本。
+```bash
+python scripts/sim2sim.py --checkpoint checkpoints/Movens-Live \
+  --backbone checkpoints/Qwen2.5-Omni-3B \
+  --controller-root assets/controller \
+  --audio input.wav --output outputs/sim2sim
+```
+
+如有同步视频，加上 `--video camera.mp4`。运行结束后，可用 `outputs/sim2sim/motion.npy` [渲染仿真动作](guide.zh-CN.md#sim-render)。
 
 ## 许可
 

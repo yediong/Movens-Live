@@ -56,7 +56,7 @@
 - [x] Pretrained weights
 - [x] Training and inference code
 - [x] Evaluation
-- [x] Closed-loop Sim2Sim tests in MuJoCo
+- [x] Sim2Sim deployment in MuJoCo
 - [ ] Movens-Duplex dataset and benchmark
 - [ ] Sim2Real deployment on Unitree G1
 
@@ -141,9 +141,16 @@ python scripts/evaluate.py trajectory --prediction outputs/demo/motion.npy --ref
 
 ## 6. Sim2Sim
 
-We streamed recorded audio and video to Movens-Live. A 50 Hz whole-body controller tracked the predicted motion on a simulated Unitree G1. MuJoCo ran at 200 Hz and supplied the joint angles and base pose for the next prediction.
+[Set up the controller](docs/guide.md#sim2sim) once. The [Sim2Sim script](scripts/sim2sim.py) runs a Unitree G1 in MuJoCo and feeds its measured joint angles and base pose back into each prediction.
 
-The Sim2Sim deployment scripts are not included in this repository.
+```bash
+python scripts/sim2sim.py --checkpoint checkpoints/Movens-Live \
+  --backbone checkpoints/Qwen2.5-Omni-3B \
+  --controller-root assets/controller \
+  --audio input.wav --output outputs/sim2sim
+```
+
+Add `--video camera.mp4` for synchronized video. [Render the simulated motion](docs/guide.md#sim-render) from `outputs/sim2sim/motion.npy`.
 
 ## License
 

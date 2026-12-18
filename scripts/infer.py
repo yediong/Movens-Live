@@ -15,24 +15,15 @@ def main():
     parser.add_argument("--seed", type=int, default=260127)
     parser.add_argument("--no-speech", action="store_true")
     args = parser.parse_args()
-    import torch
     import numpy as np
-    import soundfile as sf
-    from scipy.signal import resample_poly
-    from math import gcd
+    import torch
+
+    from movens_live.runtime.media import VideoFrames, audio_packets, read_audio, write_speech
     from movens_live.runtime.policy import StreamingPolicy
-    from movens_live.runtime.media import audio_packets, VideoFrames
-    from movens_live.runtime.speech_worker import schedule_speech
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    wave, sr = sf.read(args.audio, dtype="float32", always_2d=True)
-    if not len(wave) or not np.isfinite(wave).all():
-        parser.error("Input audio must be nonempty and finite")
-    wave = wave.mean(axis=1)
-    divisor = gcd(sr, 16000)
-    if sr != 16000:
-        wave = resample_poly(wave, 16000 // divisor, sr // divisor).astype(np.float32)
+    wave = read_audio(args.audio)
     initial = np.load(args.initial_state)
     if torch.device(args.device).type != "cuda" or not torch.cuda.is_available():
         parser.error("Inference requires CUDA. Run scripts/check_release.py --gpu.")
@@ -60,15 +51,7 @@ def main():
             policy.voice.close()
     motion = np.concatenate(poses)
     np.save(output / "motion.npy", motion)
-    segments = schedule_speech(answers)
-    length = max(round(len(motion) / 50 * 24000), max((x["end"] for x in segments), default=0))
-    playback = np.zeros(length, np.float32)
-    for segment in segments:
-        audio, sr = sf.read(output / "utterances" / segment["path"], dtype="float32")
-        playback[segment["start"] : segment["end"]] = audio[
-            segment["source_start"] : segment["source_end"]
-        ]
-    sf.write(output / "speech.wav", playback, 24000, subtype="FLOAT")
+    segments = write_speech(output, answers, len(motion))
     (output / "events.json").write_text(
         json.dumps(
             {

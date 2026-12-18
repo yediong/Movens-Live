@@ -36,6 +36,52 @@ git -C assets/unitree_mujoco checkout 1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d
 
 无显示器的 Linux 主机需安装 EGL 和 OpenGL，并执行 `export MUJOCO_GL=egl`。省略 `--audio` 可生成无声视频。真机部署需另配跟踪控制器。
 
+<a id="sim2sim"></a>
+
+## G1 闭环仿真
+
+Movens-Live 按原始时间顺序读取录音和可选的同步视频。控制器以 50 Hz 跟踪预测动作，MuJoCo 以 200 Hz 更新机器人状态。每次预测使用仿真中的最新姿态，视频画面来自原始录制。
+
+### 配置控制器
+
+需要 Linux、NVIDIA 显卡、Git LFS、`uv` 和 [SONIC 编译依赖](https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html)。在 Movens-Live 根目录激活项目环境后执行以下命令。仿真器使用独立的 Python 环境。
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://github.com/NVlabs/GR00T-WholeBodyControl.git assets/controller
+cd assets/controller
+GIT_LFS_SKIP_SMUDGE=1 git checkout 0e35637c34cb0296658b744735f63c5fdbd4ca62
+git lfs pull --include="gear_sonic/data/robot_model/model_data/g1/**,gear_sonic_deploy/thirdparty/**"
+python download_from_hf.py --no-planner
+bash install_scripts/install_mujoco_sim.sh
+uv pip install --python .venv_sim/bin/python pyzmq
+cd gear_sonic_deploy
+source scripts/setup_env.sh
+just build
+cd ../../..
+```
+
+准备[示例音频](#sample)或自己的录音，然后运行[仿真命令](README.zh-CN.md#6-仿真部署)。已有控制器时，可用 `--controller-root` 指定其根目录，用 `--sim-python` 指定仿真环境的 Python 解释器。新开终端后，先在控制器的 `gear_sonic_deploy` 目录执行 `source scripts/setup_env.sh`，再回到项目根目录。
+
+脚本在本机启动仿真器和控制器，使用回环接口和 DDS 域 0。每台主机同时运行一个实例。
+
+### 仿真输出
+
+- `motion.npy` 和 `time.npy` 分别保存 50 Hz 的仿真实测姿态和对应的时间戳，单位为秒。
+- `windows.npz` 保存每轮推理的实测姿态 `feedback`、30 帧预测动作 `prediction`、采样时间 `feedback_time` 和发送时间 `sent_time`。
+- `events.json` 记录行为决策和控制器收到的各个动作包的起始帧号，每包推进 20 帧。
+
+<a id="sim-render"></a>
+
+### 渲染仿真动作
+
+先下载 [G1 场景](#scene)。使用 `input.wav` 可听到原始指令，换成 `outputs/sim2sim/speech.wav` 可听到机器人的回复。
+
+```bash
+python scripts/render.py --motion outputs/sim2sim/motion.npy \
+  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
+  --audio input.wav --output outputs/sim2sim.mp4
+```
+
 <a id="export"></a>
 
 ## 导出推理权重

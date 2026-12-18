@@ -36,6 +36,52 @@ git -C assets/unitree_mujoco checkout 1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d
 
 On headless Linux, install EGL and OpenGL and run `export MUJOCO_GL=egl`. Omit `--audio` for silent playback. A physical robot needs a tracking controller.
 
+<a id="sim2sim"></a>
+
+## Closed-loop G1 simulation
+
+Movens-Live processes recorded audio and optional video in real time. The controller tracks the predicted motion at 50 Hz. MuJoCo advances at 200 Hz. Each prediction uses the latest simulated pose. Camera frames come from the recording.
+
+### Controller setup
+
+Use Linux with an NVIDIA GPU, Git LFS, `uv` and the [SONIC build dependencies](https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html). Start in the Movens-Live directory with its Python environment active. The simulator uses a separate Python environment.
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://github.com/NVlabs/GR00T-WholeBodyControl.git assets/controller
+cd assets/controller
+GIT_LFS_SKIP_SMUDGE=1 git checkout 0e35637c34cb0296658b744735f63c5fdbd4ca62
+git lfs pull --include="gear_sonic/data/robot_model/model_data/g1/**,gear_sonic_deploy/thirdparty/**"
+python download_from_hf.py --no-planner
+bash install_scripts/install_mujoco_sim.sh
+uv pip install --python .venv_sim/bin/python pyzmq
+cd gear_sonic_deploy
+source scripts/setup_env.sh
+just build
+cd ../../..
+```
+
+Run the [Sim2Sim command](../README.md#6-sim2sim) with [sample audio](#sample) or your own recording. For an existing build, pass its path to `--controller-root` and optionally set `--sim-python` to its simulator interpreter. In a new shell, source `scripts/setup_env.sh` from the controller's `gear_sonic_deploy` directory before starting.
+
+The script starts the simulator and controller locally on the loopback interface. Run one instance per host. The controller uses DDS domain 0.
+
+### Outputs
+
+- `motion.npy` and `time.npy` contain the simulated poses at 50 Hz and their timestamps in seconds.
+- `windows.npz` pairs each measured `feedback` pose with a 30-frame `prediction` and the corresponding `feedback_time` and `sent_time`.
+- `events.json` records behavior decisions and the start indices of the packets received by the controller. Each packet advances 20 frames.
+
+<a id="sim-render"></a>
+
+### Render the simulation
+
+Download the [G1 scene](#scene) once. Use the input recording to hear the instructions or `outputs/sim2sim/speech.wav` to hear the robot's replies.
+
+```bash
+python scripts/render.py --motion outputs/sim2sim/motion.npy \
+  --scene assets/unitree_mujoco/unitree_robots/g1/scene_29dof.xml \
+  --audio input.wav --output outputs/sim2sim.mp4
+```
+
 <a id="export"></a>
 
 ## Export a checkpoint
