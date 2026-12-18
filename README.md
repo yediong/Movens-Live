@@ -62,6 +62,11 @@ English · [简体中文](README.zh-CN.md)
 - [x] Joint and root trajectory metrics · [evaluate.py](evaluate.py)
 - [x] Unitree G1 motion playback in MuJoCo · [render.py](render.py)
 
+**Movens-Live** · Pending release
+
+- [ ] Closed-loop simulation deployment (Sim2Sim)
+- [ ] Real-world deployment on Unitree G1 (Sim2Real)
+
 **Movens-Duplex** · Pending release
 
 - [ ] Training and validation sets
