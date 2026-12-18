@@ -53,11 +53,21 @@
 
 ## TODO
 
-- [x] 训练与流式推理代码
-- [x] 预训练[权重](https://huggingface.co/Tinghong-Ye66/Movens-Live)
-- [x] 轨迹评测与 MuJoCo 回放
-- [ ] Movens-Duplex 数据集及预处理脚本
-- [ ] 完整测试集及基准评测脚本
+**Movens-Live** · 已发布
+
+- [x] 预训练模型权重 · [Hugging Face](https://huggingface.co/Tinghong-Ye66/Movens-Live)
+- [x] 语音与全身动作的流式生成 · [StreamingPolicy](movens_live/runtime/policy.py)
+- [x] 纯音频及音视频离线推理 · [infer.py](infer.py)
+- [x] 训练代码与配置 · [train.py](train.py) · [train.json](configs/train.json)
+- [x] 关节与根节点轨迹误差评测 · [evaluate.py](evaluate.py)
+- [x] 宇树 G1 动作回放（MuJoCo） · [render.py](render.py)
+
+**Movens-Duplex** · 待发布
+
+- [ ] 训练集与验证集
+- [ ] 数据预处理脚本
+- [ ] 覆盖六类交互任务的测试集（1,024 段人工核验的会话）
+- [ ] 官方基准评测脚本
 
 ## 目录
 

@@ -53,11 +53,21 @@ English · [简体中文](README.zh-CN.md)
 
 ## TODO
 
-- [x] Training and streaming inference code
-- [x] Pretrained [weights](https://huggingface.co/Tinghong-Ye66/Movens-Live)
-- [x] Trajectory evaluation and MuJoCo playback
-- [ ] Movens-Duplex dataset and preprocessing scripts
-- [ ] Full benchmark and evaluation scripts
+**Movens-Live** · Released
+
+- [x] Pretrained model weights · [Hugging Face](https://huggingface.co/Tinghong-Ye66/Movens-Live)
+- [x] Streaming speech and motion generation · [StreamingPolicy](movens_live/runtime/policy.py)
+- [x] Offline inference from audio and optional video · [infer.py](infer.py)
+- [x] Training code and configuration · [train.py](train.py) · [train.json](configs/train.json)
+- [x] Joint and root trajectory metrics · [evaluate.py](evaluate.py)
+- [x] Unitree G1 motion playback in MuJoCo · [render.py](render.py)
+
+**Movens-Duplex** · Pending release
+
+- [ ] Training and validation sets
+- [ ] Data preprocessing scripts
+- [ ] Test set for all six interaction tasks (1,024 human-verified sessions)
+- [ ] Official benchmark evaluation scripts
 
 ## Table of contents
 
