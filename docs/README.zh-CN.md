@@ -5,6 +5,20 @@
 ### 人形机器人全双工交互：语音与全身动作同步生成
 
 <p>
+  Tinghong&nbsp;Ye<sup>1,4,5</sup>,&ensp;Wendong&nbsp;Bu<sup>1</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
+  Qizhou&nbsp;Wang<sup>4</sup>,&ensp;Yunfei&nbsp;Li<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1†</sup><br>
+  <sub>† 通讯作者</sub>
+</p>
+
+<p>
+  <a href="https://www.zju.edu.cn/english/" title="浙江大学"><img src="assets/affiliations/zju-zh.svg" alt="1 浙江大学"></a>
+  <a href="https://english.pku.edu.cn/" title="北京大学"><img src="assets/affiliations/pku-zh.svg" alt="2 北京大学"></a>
+  <a href="https://english.ucas.ac.cn/" title="中国科学院大学"><img src="assets/affiliations/ucas-zh.svg" alt="3 中国科学院大学"></a>
+  <a href="https://www.unitree.com/" title="宇树科技"><img src="assets/affiliations/unitree-zh.svg" alt="4 宇树科技"></a>
+  <a href="https://www.antgroup.com/en" title="蚂蚁集团"><img src="assets/affiliations/ant-zh.svg" alt="5 蚂蚁集团"></a>
+</p>
+
+<p>
   <a href="https://movens-live.github.io/"><img src="assets/links/project-zh.svg" alt="项目主页"></a>
   <a href="https://movens-live.github.io/#video"><img src="assets/links/demo-zh.svg" alt="真机演示"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="assets/links/tasks-zh.svg" alt="任务示例"></a>
@@ -15,7 +29,7 @@
   <picture><img src="assets/links/benchmark-zh.svg" alt="评测基准"></picture>
 </p>
 
-[English](../README.md)
+[English](../README.md) &nbsp;|&nbsp; **简体中文**
 
 <p>
   <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>

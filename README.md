@@ -5,6 +5,20 @@
 ### Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion
 
 <p>
+  Tinghong&nbsp;Ye<sup>1,4,5</sup>,&ensp;Wendong&nbsp;Bu<sup>1</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
+  Qizhou&nbsp;Wang<sup>4</sup>,&ensp;Yunfei&nbsp;Li<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1†</sup><br>
+  <sub>† Corresponding author</sub>
+</p>
+
+<p>
+  <a href="https://www.zju.edu.cn/english/" title="Zhejiang University"><img src="docs/assets/affiliations/zju.svg" alt="1 Zhejiang University"></a>
+  <a href="https://english.pku.edu.cn/" title="Peking University"><img src="docs/assets/affiliations/pku.svg" alt="2 Peking University"></a>
+  <a href="https://english.ucas.ac.cn/" title="University of Chinese Academy of Sciences"><img src="docs/assets/affiliations/ucas.svg" alt="3 University of Chinese Academy of Sciences"></a>
+  <a href="https://www.unitree.com/" title="Unitree Robotics"><img src="docs/assets/affiliations/unitree.svg" alt="4 Unitree Robotics"></a>
+  <a href="https://www.antgroup.com/en" title="Ant Group"><img src="docs/assets/affiliations/ant.svg" alt="5 Ant Group"></a>
+</p>
+
+<p>
   <a href="https://movens-live.github.io/"><img src="docs/assets/links/project.svg" alt="Project page"></a>
   <a href="https://movens-live.github.io/#video"><img src="docs/assets/links/demo.svg" alt="Video demo"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="docs/assets/links/tasks.svg" alt="Task gallery"></a>
@@ -15,7 +29,7 @@
   <picture><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></picture>
 </p>
 
-[简体中文](docs/README.zh-CN.md)
+**English** &nbsp;|&nbsp; [简体中文](docs/README.zh-CN.md)
 
 <p>
   <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="Figure 1. Movens-Live interaction, benchmark and timeline"></a>
