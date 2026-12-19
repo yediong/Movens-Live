@@ -11,11 +11,11 @@
 </p>
 
 <p>
-  <a href="https://www.zju.edu.cn/english/" title="Zhejiang University"><img src="docs/assets/affiliations/zju.svg" alt="1 Zhejiang University"></a>
-  <a href="https://english.pku.edu.cn/" title="Peking University"><img src="docs/assets/affiliations/pku.svg" alt="2 Peking University"></a>
-  <a href="https://english.ucas.ac.cn/" title="University of Chinese Academy of Sciences"><img src="docs/assets/affiliations/ucas.svg" alt="3 University of Chinese Academy of Sciences"></a>
-  <a href="https://www.unitree.com/" title="Unitree Robotics"><img src="docs/assets/affiliations/unitree.svg" alt="4 Unitree Robotics"></a>
-  <a href="https://www.antgroup.com/en" title="Ant Group"><img src="docs/assets/affiliations/ant.svg" alt="5 Ant Group"></a>
+  <a href="https://www.zju.edu.cn/english/" title="Zhejiang University"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/zju.svg" width="31%" height="111"><img src="docs/assets/affiliations/zju.svg" width="19%" height="111" alt="1 Zhejiang University"></picture></a>
+  <a href="https://english.pku.edu.cn/" title="Peking University"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/pku.svg" width="31%" height="111"><img src="docs/assets/affiliations/pku.svg" width="19%" height="111" alt="2 Peking University"></picture></a>
+  <a href="https://english.ucas.ac.cn/" title="University of Chinese Academy of Sciences"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ucas.svg" width="31%" height="111"><img src="docs/assets/affiliations/ucas.svg" width="19%" height="111" alt="3 University of Chinese Academy of Sciences"></picture></a>
+  <a href="https://www.unitree.com/" title="Unitree Robotics"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/unitree.svg" width="31%" height="111"><img src="docs/assets/affiliations/unitree.svg" width="19%" height="111" alt="4 Unitree Robotics"></picture></a>
+  <a href="https://www.antgroup.com/en" title="Ant Group"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ant.svg" width="31%" height="111"><img src="docs/assets/affiliations/ant.svg" width="19%" height="111" alt="5 Ant Group"></picture></a>
 </p>
 
 <p>

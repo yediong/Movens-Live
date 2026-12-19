@@ -11,11 +11,11 @@
 </p>
 
 <p>
-  <a href="https://www.zju.edu.cn/english/" title="浙江大学"><img src="assets/affiliations/zju-zh.svg" alt="1 浙江大学"></a>
-  <a href="https://english.pku.edu.cn/" title="北京大学"><img src="assets/affiliations/pku-zh.svg" alt="2 北京大学"></a>
-  <a href="https://english.ucas.ac.cn/" title="中国科学院大学"><img src="assets/affiliations/ucas-zh.svg" alt="3 中国科学院大学"></a>
-  <a href="https://www.unitree.com/" title="宇树科技"><img src="assets/affiliations/unitree-zh.svg" alt="4 宇树科技"></a>
-  <a href="https://www.antgroup.com/en" title="蚂蚁集团"><img src="assets/affiliations/ant-zh.svg" alt="5 蚂蚁集团"></a>
+  <a href="https://www.zju.edu.cn/english/" title="浙江大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/zju-zh.svg" width="31%" height="90"><img src="assets/affiliations/zju-zh.svg" width="16%" height="90" alt="1 浙江大学"></picture></a>
+  <a href="https://english.pku.edu.cn/" title="北京大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/pku-zh.svg" width="31%" height="90"><img src="assets/affiliations/pku-zh.svg" width="16%" height="90" alt="2 北京大学"></picture></a>
+  <a href="https://english.ucas.ac.cn/" title="中国科学院大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ucas-zh.svg" width="31%" height="90"><img src="assets/affiliations/ucas-zh.svg" width="16%" height="90" alt="3 中国科学院大学"></picture></a>
+  <a href="https://www.unitree.com/" title="宇树科技"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/unitree-zh.svg" width="31%" height="90"><img src="assets/affiliations/unitree-zh.svg" width="16%" height="90" alt="4 宇树科技"></picture></a>
+  <a href="https://www.antgroup.com/en" title="蚂蚁集团"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ant-zh.svg" width="31%" height="90"><img src="assets/affiliations/ant-zh.svg" width="16%" height="90" alt="5 蚂蚁集团"></picture></a>
 </p>
 
 <p>

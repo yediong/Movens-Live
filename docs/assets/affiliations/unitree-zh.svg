@@ -1,6 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="96" height="69" viewBox="0 0 96 69" role="img" aria-label="4 宇树科技">
-<title>宇树科技</title>
-<style>text{fill:#1f2829;font:500 13.5px system-ui,-apple-system,Arial,sans-serif}.num{fill:#007463}@media(prefers-color-scheme:dark){text{fill:#e6edf3}.num{fill:#9ce8d2}}</style>
-<g transform="translate(29 3)"><clipPath id="disc"><circle cx="19" cy="19" r="19"/></clipPath><g clip-path="url(#disc)"><rect width="38" height="38" fill="#fff"/><g transform="translate(6.08 6.08) scale(0.2584)"><path d="M98,15.1l-13.7,55.3c-1.3,5.1-2.2,6.9-3.7,8.7-1.5,1.9-3.2,3.3-5.4,4.3-2.1,1-4.1,1.5-9.1,1.5H14.2c-5.1,0-6.8-.5-8.4-1.5-1.6-1-2.7-2.4-3.2-4.3-.5-1.9-.6-3.7.6-8.7L17,15.1h26.5l-13.1,52.8c-.5,2-.5,2.8-.3,3.5.2.7.6,1.3,1.3,1.7.6.4,1.3.6,3.3.6h16.3c2,0,2.8-.2,3.6-.6.9-.4,1.6-1,2.1-1.7.6-.8,1-1.5,1.5-3.5l13.1-52.8h26.5Z"/></g></g><circle cx="19" cy="19" r="18.65" stroke="#657985" stroke-opacity=".3" stroke-width=".7" fill="none"/></g>
-<g text-anchor="middle"><text x="48" y="56"><tspan class="num" dy="-4" font-size="10.5" font-weight="600">4</tspan><tspan dy="4" dx="2">宇树科技</tspan></text></g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" role="img" aria-label="4 宇树科技">
+  <title>宇树科技</title>
+  <style>
+    :root { font: 500 14.5px system-ui, -apple-system, Arial, sans-serif; fill: #20272d; text-anchor: middle }
+    .ref { font-size: 10px; font-weight: 600; fill: #007463 }
+    @media (prefers-color-scheme: dark) {
+      :root { fill: #e6edf3 }
+      .ref { fill: #9ce8d2 }
+    }
+    @media (max-width: 149px) {
+      :root { font-size: 13px }
+      .mark { transform-origin: 50% 0; transform: scale(.867) }
+      :root > g:not(.mark) { transform: translateY(-8px) }
+      .ref { font-size: 9px }
+    }
+  </style>
+  <g class="mark">
+    <svg y="3" width="100%" height="60" viewBox="0 0 38 38" fill="#080b0c">
+      <clipPath id="disc"><circle cx="19" cy="19" r="19"/></clipPath>
+      <g clip-path="url(#disc)">
+        <rect width="38" height="38" fill="#fff"/>
+        <g transform="translate(6.08 6.08) scale(0.2584)"><path d="M98,15.1l-13.7,55.3c-1.3,5.1-2.2,6.9-3.7,8.7-1.5,1.9-3.2,3.3-5.4,4.3-2.1,1-4.1,1.5-9.1,1.5H14.2c-5.1,0-6.8-.5-8.4-1.5-1.6-1-2.7-2.4-3.2-4.3-.5-1.9-.6-3.7.6-8.7L17,15.1h26.5l-13.1,52.8c-.5,2-.5,2.8-.3,3.5.2.7.6,1.3,1.3,1.7.6.4,1.3.6,3.3.6h16.3c2,0,2.8-.2,3.6-.6.9-.4,1.6-1,2.1-1.7.6-.8,1-1.5,1.5-3.5l13.1-52.8h26.5Z"/></g>
+      </g>
+      <circle cx="19" cy="19" r="18.65" stroke="#657985" stroke-opacity=".3" stroke-width=".7" fill="none"/>
+    </svg>
+  </g>
+  <g class="name">
+    <text x="50%" y="82"><tspan class="ref" dy="-5">4</tspan><tspan dy="5" dx="2">宇树科技</tspan></text>
+  </g>
 </svg>
