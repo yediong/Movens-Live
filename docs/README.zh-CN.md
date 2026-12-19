@@ -5,7 +5,7 @@
 ### 人形机器人全双工交互：语音与全身动作同步生成
 
 <p>
-  Tinghong&nbsp;Ye<sup>1,4,5*</sup>,&ensp;Wendong&nbsp;Bu<sup>1*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
+  Tinghong&nbsp;Ye<sup>1,4,5,*</sup>,&ensp;Wendong&nbsp;Bu<sup>1,*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
   Qizhou&nbsp;Wang<sup>4</sup>,&ensp;Yunfei&nbsp;Li<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1†</sup><br>
   <sub>* 共同第一作者&emsp;&emsp;† 通讯作者</sub>
 </p>
