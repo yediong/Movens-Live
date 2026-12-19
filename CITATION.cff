@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the Movens-Live paper when using this code."
+message: "Please cite the Movens-Live paper when using this code. Tinghong Ye and Wendong Bu contributed equally to this work."
 title: "Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion"
 type: software
 version: 0.1.0
