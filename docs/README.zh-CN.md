@@ -1,21 +1,21 @@
 <div align="center">
 
-# Movens-Live
+# <img src="assets/movens-live.svg" width="34" alt=""> Movens-Live
 
 ### 人形机器人全双工交互：语音与全身动作同步生成
 
 <p>
-  Tinghong&nbsp;Ye<sup>1,4,5,*</sup>,&ensp;Wendong&nbsp;Bu<sup>1,*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
-  Qizhou&nbsp;Wang<sup>4</sup>,&ensp;Yunfei&nbsp;Li<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1†</sup><br>
-  <sub>* 共同第一作者&emsp;&emsp;† 通讯作者</sub>
+  Tinghong&nbsp;Ye<sup>1,2,3,*</sup>,&ensp;Wendong&nbsp;Bu<sup>1,*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>4</sup>,<br>
+  Tao&nbsp;Ma<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1,✉︎</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1</sup><br>
+  <sub>* 共同第一作者&emsp;&emsp;✉︎ 通讯作者</sub>
 </p>
 
 <p>
   <a href="https://www.zju.edu.cn/english/" title="浙江大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/zju-zh.svg" width="31%" height="90"><img src="assets/affiliations/zju-zh.svg" width="16%" height="90" alt="1 浙江大学"></picture></a>
-  <a href="https://english.pku.edu.cn/" title="北京大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/pku-zh.svg" width="31%" height="90"><img src="assets/affiliations/pku-zh.svg" width="16%" height="90" alt="2 北京大学"></picture></a>
-  <a href="https://english.ucas.ac.cn/" title="中国科学院大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ucas-zh.svg" width="31%" height="90"><img src="assets/affiliations/ucas-zh.svg" width="16%" height="90" alt="3 中国科学院大学"></picture></a>
-  <a href="https://www.unitree.com/" title="宇树科技"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/unitree-zh.svg" width="31%" height="90"><img src="assets/affiliations/unitree-zh.svg" width="16%" height="90" alt="4 宇树科技"></picture></a>
-  <a href="https://www.antgroup.com/en" title="蚂蚁集团"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ant-zh.svg" width="31%" height="90"><img src="assets/affiliations/ant-zh.svg" width="16%" height="90" alt="5 蚂蚁集团"></picture></a>
+  <a href="https://www.unitree.com/" title="宇树科技"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/unitree-zh.svg" width="31%" height="90"><img src="assets/affiliations/unitree-zh.svg" width="16%" height="90" alt="2 宇树科技"></picture></a>
+  <a href="https://www.antgroup.com/en" title="蚂蚁集团"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ant-zh.svg" width="31%" height="90"><img src="assets/affiliations/ant-zh.svg" width="16%" height="90" alt="3 蚂蚁集团"></picture></a>
+  <a href="https://english.pku.edu.cn/" title="北京大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/pku-zh.svg" width="31%" height="90"><img src="assets/affiliations/pku-zh.svg" width="16%" height="90" alt="4 北京大学"></picture></a>
+  <a href="https://english.ucas.ac.cn/" title="中国科学院大学"><picture><source media="(max-width: 650px)" srcset="assets/affiliations/ucas-zh.svg" width="31%" height="90"><img src="assets/affiliations/ucas-zh.svg" width="16%" height="90" alt="5 中国科学院大学"></picture></a>
 </p>
 
 <p>
@@ -176,7 +176,7 @@ python scripts/sim2sim.py --checkpoint checkpoints/Movens-Live \
 ```bibtex
 @misc{ye2026movenslive,
   title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Wang, Qizhou and Li, Yunfei and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
   year   = {2026},
   url    = {https://movens-live.github.io/}
 }

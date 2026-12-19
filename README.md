@@ -1,21 +1,21 @@
 <div align="center">
 
-# Movens-Live
+# <img src="docs/assets/movens-live.svg" width="34" alt=""> Movens-Live
 
 ### Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion
 
 <p>
-  Tinghong&nbsp;Ye<sup>1,4,5,*</sup>,&ensp;Wendong&nbsp;Bu<sup>1,*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>2</sup>,&ensp;Tao&nbsp;Ma<sup>3</sup>,<br>
-  Qizhou&nbsp;Wang<sup>4</sup>,&ensp;Yunfei&nbsp;Li<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1†</sup><br>
-  <sub>* Equal contribution&emsp;&emsp;† Corresponding author</sub>
+  Tinghong&nbsp;Ye<sup>1,2,3,*</sup>,&ensp;Wendong&nbsp;Bu<sup>1,*</sup>,&ensp;Xinglei&nbsp;Pang<sup>1</sup>,&ensp;Zekai&nbsp;Li<sup>1</sup>,&ensp;Yujin&nbsp;Long<sup>1</sup>,&ensp;Zhiyuan&nbsp;Liu<sup>4</sup>,<br>
+  Tao&nbsp;Ma<sup>5</sup>,&ensp;Juncheng&nbsp;Li<sup>1,✉︎</sup>,&ensp;Jun&nbsp;Xiao<sup>1</sup>,&ensp;Yueting&nbsp;Zhuang<sup>1</sup>,&ensp;Siliang&nbsp;Tang<sup>1</sup><br>
+  <sub>* Equal contribution&emsp;&emsp;✉︎ Corresponding author</sub>
 </p>
 
 <p>
   <a href="https://www.zju.edu.cn/english/" title="Zhejiang University"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/zju.svg" width="31%" height="111"><img src="docs/assets/affiliations/zju.svg" width="19%" height="111" alt="1 Zhejiang University"></picture></a>
-  <a href="https://english.pku.edu.cn/" title="Peking University"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/pku.svg" width="31%" height="111"><img src="docs/assets/affiliations/pku.svg" width="19%" height="111" alt="2 Peking University"></picture></a>
-  <a href="https://english.ucas.ac.cn/" title="University of Chinese Academy of Sciences"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ucas.svg" width="31%" height="111"><img src="docs/assets/affiliations/ucas.svg" width="19%" height="111" alt="3 University of Chinese Academy of Sciences"></picture></a>
-  <a href="https://www.unitree.com/" title="Unitree Robotics"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/unitree.svg" width="31%" height="111"><img src="docs/assets/affiliations/unitree.svg" width="19%" height="111" alt="4 Unitree Robotics"></picture></a>
-  <a href="https://www.antgroup.com/en" title="Ant Group"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ant.svg" width="31%" height="111"><img src="docs/assets/affiliations/ant.svg" width="19%" height="111" alt="5 Ant Group"></picture></a>
+  <a href="https://www.unitree.com/" title="Unitree Robotics"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/unitree.svg" width="31%" height="111"><img src="docs/assets/affiliations/unitree.svg" width="19%" height="111" alt="2 Unitree Robotics"></picture></a>
+  <a href="https://www.antgroup.com/en" title="Ant Group"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ant.svg" width="31%" height="111"><img src="docs/assets/affiliations/ant.svg" width="19%" height="111" alt="3 Ant Group"></picture></a>
+  <a href="https://english.pku.edu.cn/" title="Peking University"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/pku.svg" width="31%" height="111"><img src="docs/assets/affiliations/pku.svg" width="19%" height="111" alt="4 Peking University"></picture></a>
+  <a href="https://english.ucas.ac.cn/" title="University of Chinese Academy of Sciences"><picture><source media="(max-width: 585px), (min-width: 768px) and (max-width: 899px)" srcset="docs/assets/affiliations/ucas.svg" width="31%" height="111"><img src="docs/assets/affiliations/ucas.svg" width="19%" height="111" alt="5 University of Chinese Academy of Sciences"></picture></a>
 </p>
 
 <p>
@@ -176,7 +176,7 @@ The code uses [Apache 2.0](LICENSE) (see [NOTICE](NOTICE)). Model weights use a 
 ```bibtex
 @misc{ye2026movenslive,
   title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Wang, Qizhou and Li, Yunfei and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
   year   = {2026},
   url    = {https://movens-live.github.io/}
 }

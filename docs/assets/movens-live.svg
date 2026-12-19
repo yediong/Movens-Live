@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 85" fill="none" stroke-width="5.2" stroke-linecap="round">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .wave1 { stroke: #91bdfa }
+      .wave2 { stroke: #7fc9f4 }
+      .wave3 { stroke: #6bd4ec }
+      .wave4 { stroke: #62e0e2 }
+      .wave5 { stroke: #77ebd6 }
+      .wave6 { stroke: #95f3dd }
+      .wave7 { stroke: #c2fee9 }
+    }
+  </style>
+  <path class="wave1" stroke="#2769bd" d="M3 55C21 55 17 8 29 8S40 82 50 82 61 8 71 8 91 55 109 55"/>
+  <path class="wave2" stroke="#177fc1" d="M3 56C20 56 19 12 31 12S42 78 52 78 63 12 73 12 90 56 109 56"/>
+  <path class="wave3" stroke="#138fc0" d="M3 57C19 57 21 16 33 16S44 74 54 74 65 16 75 16 89 57 109 57"/>
+  <path class="wave4" stroke="#0c9eaf" d="M3 58C18 58 23 20 35 20S46 70 56 70 67 20 77 20 88 58 109 58"/>
+  <path class="wave5" stroke="#03a99e" d="M3 59C17 59 25 24 37 24S48 66 58 66 69 24 79 24 87 59 109 59"/>
+  <path class="wave6" stroke="#07ad94" d="M3 60C16 60 27 28 39 28S50 62 60 62 71 28 81 28 86 60 109 60"/>
+  <path class="wave7" stroke="#2ac5a3" d="M3 61C15 61 29 32 41 32S52 58 62 58 73 32 83 32 85 61 109 61"/>
+</svg>
