@@ -25,8 +25,8 @@
   <a href="https://github.com/yediong/Movens-Live"><img src="docs/assets/links/code.svg" alt="GitHub code"></a>
   <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="docs/assets/links/paper.svg" alt="Paper (PDF)"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model weights"></a>
-  <picture><img src="docs/assets/links/dataset.svg" alt="Dataset"></picture>
-  <picture><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></picture>
+  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="docs/assets/links/dataset.svg" alt="Dataset"></a>
+  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></a>
 </p>
 
 **English** &nbsp;|&nbsp; [简体中文](docs/README.zh-CN.md)
@@ -72,7 +72,7 @@
 - [x] Training and inference code
 - [x] Evaluation
 - [x] Sim2Sim deployment in MuJoCo
-- [ ] Movens-Duplex dataset and benchmark
+- [x] Movens-Duplex dataset and benchmark
 - [ ] Sim2Real deployment on Unitree G1
 
 ## Table of Contents
@@ -134,7 +134,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. Training
 
-Prepare [training and validation sessions](docs/data.md) before launching the eight-GPU run.
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) provides annotations for 258,045 training and 512 validation sessions. The eight-GPU example below requires [prepared session tensors](docs/data.md).
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -145,7 +145,9 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. Evaluation
 
-`validation` reports loss on the validation set. `trajectory` measures joint and root pose errors against a frame-aligned reference.
+[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) covers six interaction tasks across 1,024 sessions. [Try one session](docs/data.md#benchmark) or follow the [evaluation protocol](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md).
+
+For local checks, `validation` reports loss on the validation set. `trajectory` measures joint and root pose errors against a frame-aligned reference.
 
 ```bash
 python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \

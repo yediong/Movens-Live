@@ -1,8 +1,25 @@
-# Prepared sessions
+# Data and evaluation
 
 [简体中文](data.zh-CN.md) &emsp; [Back to the project](../README.md)
 
-The loader consumes full, ordered sessions. Splits are source-disjoint; a session must not appear in both manifests.
+## Movens-Duplex
+
+Read a validation session from the repository root with the Hugging Face CLI.
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex --repo-type dataset --local-dir data/duplex \
+  --include 'prepare.py' 'sessions/val-*.jsonl.gz'
+python data/duplex/prepare.py example --split val
+```
+
+The [public dataset](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) contains annotations and media references for 258,045 training and 512 validation sessions.
+
+- Restore [audio and video](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_all_1025/tree/a6c1b2c23bf82219c7c39b4285fb9cb90d7577b5/assets) using the [dataset instructions](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex#restore-the-assets). A full extraction needs about 78 GB plus the archive cache.
+- The [session loader](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d) reads the local SQLite index. Request access to [motion and instruction audio](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data) for replay.
+
+## Training tensors
+
+Training and validation read ordered `.pt` sessions. The feature cache and the complete conversion from annotations to tensors are not included. Point `--data` to a directory with the following layout.
 
 ```text
 data/prepared/
@@ -12,7 +29,7 @@ data/prepared/
   val/0000.pt
 ```
 
-Each manifest row contains the session ID, relative tensor path and number of dense action steps:
+Each manifest row specifies a session ID, the relative tensor path and the number of dense action steps.
 
 ```json
 {"id":"session-0000","path":"train/0000.pt","steps":649}
@@ -33,6 +50,34 @@ Each action step contains normalized `actions[30,40]`, `states[1,40]`, `actions_
 
 Include `source_id`, `semantic_frame_id`, `progress`, `motion_duration_target_seconds` and `motion_duration_target_mask` on each step. The first step of each packet has `action_substep=0`, updates the semantic cache and includes `stream_input_ids`, `stream_attention_mask`, `stream_input_features` and `stream_feature_attention_mask`.
 
-Packets contain the causal audio features and visual frame-pair features used by the model, plus `reply_label` and `answer_target`. Audio features are produced by `prepare_streaming_audio_window`; video uses `PairEncoder` at 224×224, two frames per pair. Root40 conversion and normalization are defined in `motion_repr40.py` and `configs/train.json`. Temporal overlap is 10 frames; the previous prediction supplies it during inference.
+Packets contain the causal audio features and visual frame-pair features used by the model, plus `reply_label` and `answer_target`. Audio features are produced by `prepare_streaming_audio_window`; video uses `PairEncoder` at 224×224, two frames per pair. Root40 conversion and normalization are defined in `motion_repr40.py` and `configs/train.json`. During inference the previous prediction supplies the 10 overlapping frames.
 
-Run `python scripts/check_release.py --data data/prepared --limit 0` to check both manifests, session structure, time indices and tensor shapes. The synthetic test fixtures only exercise the interface. The corpus-specific preprocessing pipeline, training data and benchmark sessions are not bundled here.
+Run `python scripts/check_release.py --data data/prepared --limit 0` to check both manifests, session structure, time indices and tensor shapes.
+
+<a id="benchmark"></a>
+
+## Movens-Duplex Bench
+
+[Download a single interaction](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) with its microphone clips, camera video and initial G1 pose. The example is in Chinese. Use the `language` field in `index/test.jsonl` to select a language.
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex-Bench prepare.py index/test.jsonl inputs/part-00.tar \
+  --repo-type dataset --local-dir data/bench
+python data/bench/prepare.py --case test-en-0000
+```
+
+Open `data/bench/speech/test-en-0000/video.mp4` to preview the scene. For other cases, download both `archive` and `video_archive` when they differ. For adaptive speech evaluation, use the benchmark scheduler. A prerecorded clip cannot reproduce interruptions that depend on the robot’s reply.
+
+### Motion quality
+
+Supply one full `predictions/<case_id>.npz` per session, including listening periods. Each file contains `qpos_36` in native G1 order, `fps` and `layout="xyz_wxyz_native29"`. See the [prediction formats and scoring environments](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md) for joint order, timing and the alternate NPY format.
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex-Bench --repo-type dataset --local-dir data/bench
+python scripts/evaluate.py motion-quality --benchmark data/bench \
+  --source predictions --output outputs/quality --pack-only
+```
+
+This runs the benchmark packer on 1,024 streams. It prepares 2,112 windows from 1,010 sessions on CPU. To compute scores, use the benchmark’s motion quality environment and replace `--pack-only` with `--assets data/bench/weights/quality.json` after downloading the [evaluator weights](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#motion-quality). The benchmark writes `paper_quality.json` in paper units.
+
+The [speech evaluation](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#speech-evaluation) uses a separate environment. The full run can send audio and text to a paid judge. Use `--stage check` to validate recordings locally.

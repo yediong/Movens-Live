@@ -25,8 +25,8 @@
   <a href="https://github.com/yediong/Movens-Live"><img src="assets/links/code-zh.svg" alt="GitHub 代码"></a>
   <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="assets/links/paper-zh.svg" alt="论文"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
-  <picture><img src="assets/links/dataset-zh.svg" alt="数据集"></picture>
-  <picture><img src="assets/links/benchmark-zh.svg" alt="评测基准"></picture>
+  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="assets/links/dataset-zh.svg" alt="数据集"></a>
+  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="assets/links/benchmark-zh.svg" alt="评测基准"></a>
 </p>
 
 [English](../README.md) &nbsp;|&nbsp; **简体中文**
@@ -72,7 +72,7 @@
 - [x] 训练与推理代码
 - [x] 模型评测
 - [x] MuJoCo 闭环仿真部署（Sim2Sim）
-- [ ] Movens-Duplex 数据集与评测基准
+- [x] Movens-Duplex 数据集与评测基准
 - [ ] 宇树 G1 真机部署（Sim2Real）
 
 ## 目录
@@ -134,7 +134,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. 训练
 
-按[数据格式](data.zh-CN.md)准备训练与验证会话。以下示例使用八张显卡。
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 提供 258,045 条训练标注和 512 条验证标注。训练脚本需要[预处理好的会话张量](data.zh-CN.md)。以下示例使用八张显卡。
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -145,7 +145,9 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. 评测
 
-`validation` 计算验证集损失。`trajectory` 将预测动作与参考动作逐帧对比，计算关节角误差和根节点位姿误差。
+[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) 包含 1,024 段交互，覆盖六类任务。[试跑一个样本](data.zh-CN.md#benchmark) 或查看[完整评测流程](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
+
+本地检查中，`validation` 计算验证集损失。`trajectory` 将预测动作与参考动作逐帧对比，计算关节角误差和根节点位姿误差。
 
 ```bash
 python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \

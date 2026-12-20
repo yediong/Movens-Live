@@ -1303,10 +1303,10 @@ class FullDuplexTrainer(FlowMatchingTrainer):
         overlap = train_sources.intersection(val_sources)
         if overlap:
             raise RuntimeError(
-                f"Train/eval source leakage detected before DataLoader build: count={len(overlap)} first={sorted(overlap)[:5]}"
+                f"Shared training and validation session IDs before DataLoader build: count={len(overlap)} first={sorted(overlap)[:5]}"
             )
         overwatch.info(
-            f"Source-disjoint split verified: train={len(train_sources):,} eval={len(val_sources):,} overlap=0"
+            f"Checked training and validation session IDs: train={len(train_sources):,} eval={len(val_sources):,} overlap=0"
         )
         return (train_dataset, val_dataset)
 

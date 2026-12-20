@@ -24,6 +24,8 @@ dependencies = [
 Homepage = "https://movens-live.github.io/"
 Repository = "https://github.com/yediong/Movens-Live"
 Weights = "https://huggingface.co/Tinghong-Ye66/Movens-Live"
+Dataset = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"
+Benchmark = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"
 
 [project.optional-dependencies]
 render = ["mujoco>=3.2,<4", "imageio[ffmpeg]>=2.34"]

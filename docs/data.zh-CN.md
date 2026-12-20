@@ -1,8 +1,25 @@
-# 预处理会话
+# 数据与评测
 
 [English](data.md) &emsp; [返回项目说明](README.zh-CN.md)
 
-训练和验证均读取按时间排列的完整会话。两份清单的来源不能重叠。只加载可信的 `torch.save` 文件，反序列化会执行其中的对象还原逻辑。
+## Movens-Duplex
+
+在代码仓库根目录使用 Hugging Face 命令行工具，先读取一条验证样本。
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex --repo-type dataset --local-dir data/duplex \
+  --include 'prepare.py' 'sessions/val-*.jsonl.gz'
+python data/duplex/prepare.py example --split val
+```
+
+[公开数据集](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex)提供 258,045 条训练会话和 512 条验证会话的标注及素材索引。
+
+- 按[数据集说明](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex#restore-the-assets)恢复[音视频素材](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_all_1025/tree/a6c1b2c23bf82219c7c39b4285fb9cb90d7577b5/assets)。完整解压约需 78 GB，另需预留压缩包缓存空间。
+- [会话加载器](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d)可读取本地 SQLite 索引。回放还需申请[原始动作和指令音频](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data)。
+
+## 训练张量
+
+训练和验证读取按时间排列的 `.pt` 会话。公开包未包含特征缓存和从标注生成训练张量的完整流程。`--data` 指向下列目录。只加载可信来源的张量文件。
 
 ```text
 data/prepared/
@@ -35,4 +52,32 @@ data/prepared/
 python scripts/check_release.py --data data/prepared --limit 0
 ```
 
-检查覆盖清单、抽取的会话结构、时序和张量形状。测试代码中的合成样本只用于检查接口。原始语料、语料处理流水线和完整评测资源尚未随仓库发布。
+检查内容包括会话清单、时序和张量形状。
+
+<a id="benchmark"></a>
+
+## Movens-Duplex Bench
+
+先从[评测集](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench)下载一段中文交互，包含麦克风录音、相机视频和 G1 初始姿态。语种以 `index/test.jsonl` 中的 `language` 为准。
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex-Bench prepare.py index/test.jsonl inputs/part-00.tar \
+  --repo-type dataset --local-dir data/bench
+python data/bench/prepare.py --case test-en-0000
+```
+
+打开 `data/bench/speech/test-en-0000/video.mp4` 预览。更换样本时，如果 `archive` 和 `video_archive` 不同，两个文件都要下载。语音评测请使用随附的调度器，部分打断时机取决于机器人实际播放的回复。
+
+### 动作质量
+
+每个会话准备一个 `predictions/<case_id>.npz`，保留聆听时段。文件包含按 G1 原生关节顺序排列的 `qpos_36`、帧率 `fps` 和布局 `layout="xyz_wxyz_native29"`。关节顺序、时序及另一种 NPY 输入格式见[评测说明](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
+
+```bash
+hf download Tinghong-Ye66/Movens-Duplex-Bench --repo-type dataset --local-dir data/bench
+python scripts/evaluate.py motion-quality --benchmark data/bench \
+  --source predictions --output outputs/quality --pack-only
+```
+
+这条命令在 CPU 上调用评测集的打包程序，读入 1,024 条完整轨迹，从其中 1,010 条提取 2,112 个固定窗口。正式评分需要切换到动作质量评测环境，按说明[下载评测权重](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#motion-quality)，再将 `--pack-only` 换成 `--assets data/bench/weights/quality.json`。输出的 `paper_quality.json` 已按论文单位换算。
+
+[语音评测](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#speech-evaluation)使用独立环境。完整评分可能将音频和文本发送到付费服务。只检查本地录制文件时使用 `--stage check`。

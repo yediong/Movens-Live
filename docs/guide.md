@@ -1,6 +1,6 @@
 # Running Movens-Live
 
-[Back to the README](../README.md) &emsp; [Prepared sessions](data.md)
+[Back to the README](../README.md) &emsp; [Data and evaluation](data.md)
 
 <a id="sample"></a>
 
@@ -113,4 +113,4 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
-The tests cover a reduced motion branch, session packing, export, sampling and trajectory metrics. Reproducing the paper tables requires the original checkpoint, data and benchmark.
+The tests cover a reduced motion branch, session packing, export, sampling and trajectory metrics. For the paper metrics, use the [benchmark scorers](data.md#benchmark). The public weights were updated after the paper experiments.

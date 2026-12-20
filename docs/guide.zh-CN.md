@@ -1,6 +1,6 @@
 # 运行 Movens-Live
 
-[返回项目说明](README.zh-CN.md) &emsp; [会话格式](data.zh-CN.md)
+[返回项目说明](README.zh-CN.md) &emsp; [数据与评测](data.zh-CN.md)
 
 <a id="sample"></a>
 
@@ -113,4 +113,4 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
-测试覆盖缩小版动作分支、会话打包、权重导出、采样及轨迹指标。完整复现论文表格仍需原始检查点、数据集和基准评测资源。
+测试覆盖缩小版动作分支、会话打包、权重导出、采样及轨迹指标。论文指标使用[评测基准中的评分程序](data.zh-CN.md#benchmark)。公开权重在论文实验结束后更新过。
