@@ -28,6 +28,7 @@ Dataset = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"
 Benchmark = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"
 
 [project.optional-dependencies]
+prepare = ["pandas==2.2.3", "PyYAML>=6", "tyro>=0.9", "requests>=2.31"]
 render = ["mujoco>=3.2,<4", "imageio[ffmpeg]>=2.34"]
 dev = ["pytest>=8", "ruff>=0.9"]
 

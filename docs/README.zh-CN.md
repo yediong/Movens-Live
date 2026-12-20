@@ -37,7 +37,7 @@
 
 </div>
 
-**Movens-Live** 让宇树 G1 在说话和运动时持续听取新指令。它会等用户问完再回答，听到新指令时切换动作，听到“嗯，对”这样的附和时继续原来的动作。
+**Movens-Live** 让宇树 G1 在说话和运动时继续听人说话。下面的演示中，G1 边后退边回答问题，听到新指令后改做另一个动作，听到一句“嗯，对”时则继续原来的动作。
 
 <div align="center">
 <table>
@@ -66,14 +66,16 @@
 
 <p align="center"><sub>点击动图观看有声视频。</sub></p>
 
-## TODO
+<a id="todo"></a>
 
-- [x] 预训练权重
-- [x] 训练与推理代码
-- [x] 模型评测
-- [x] MuJoCo 闭环仿真部署（Sim2Sim）
-- [x] Movens-Duplex 数据集与评测基准
-- [ ] 宇树 G1 真机部署（Sim2Real）
+## 开源进度
+
+- [x] 推理权重
+- [x] 训练脚本与离线推理
+- [x] 基准评测脚本
+- [x] MuJoCo 闭环仿真（Sim2Sim）
+- [x] Movens-Duplex 训练与验证标注、评测输入
+- [ ] 宇树 G1 真机部署代码（Sim2Real）
 
 ## 目录
 
@@ -88,12 +90,12 @@
 
 ## 1. 安装
 
-使用 Linux、Python 3.10 和 CUDA 12.6，显卡需为 NVIDIA Ampere 或更新架构。
+使用 Linux、Python 3.12 和 CUDA 12.6，显卡需为 NVIDIA Ampere 或更新架构。
 
 ```bash
 git clone https://github.com/yediong/Movens-Live.git
 cd Movens-Live
-python3.10 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip 'setuptools>=77' wheel packaging ninja psutil
 python -m pip install torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 \
@@ -109,7 +111,7 @@ hf download Qwen/Qwen2.5-Omni-3B --local-dir checkpoints/Qwen2.5-Omni-3B
 hf download Tinghong-Ye66/Movens-Live --local-dir checkpoints/Movens-Live
 ```
 
-公开权重在论文实验后更新，仅供推理使用。
+公开的[推理权重](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/checkpoint.json)在论文实验后又经过 3,925 步动作微调。Movens-Live 加载器会直接读取保存的参数。
 
 ## 3. 离线推理
 
@@ -134,7 +136,9 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. 训练
 
-[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 提供 258,045 条训练标注和 512 条验证标注。训练脚本需要[预处理好的会话张量](data.zh-CN.md)。以下示例使用八张显卡。
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 提供 258,045 条训练标注和 512 条验证标注。请先申请[原始动作与指令录音](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data)的访问权限，再按[数据准备指南](data.zh-CN.md#训练张量)生成 `data/prepared`。
+
+下方命令以单机八卡为例。论文实验使用的配置见[附录](https://movens-live.github.io/static/movens-live.pdf#page=15)。
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -145,9 +149,13 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. 评测
 
-[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) 包含 1,024 段交互，覆盖六类任务。[试跑一个样本](data.zh-CN.md#benchmark) 或查看[完整评测流程](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
+[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) 包含 1,024 段交互，覆盖六类任务。[查看评测样本](data.zh-CN.md#benchmark) 或阅读[预测格式与评分步骤](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
 
-本地检查中，`validation` 计算验证集损失。`trajectory` 将预测动作与参考动作逐帧对比，计算关节角误差和根节点位姿误差。
+计算基准分数时，先在评测输入上运行模型，再将预测结果交给评分脚本。
+
+### 本地检查
+
+`validation` 使用预处理好的会话计算验证损失。`trajectory` 计算轨迹误差，需另备逐帧对齐的参考动作 `reference.npy`。
 
 ```bash
 python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \

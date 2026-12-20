@@ -37,7 +37,7 @@
 
 </div>
 
-**Movens-Live** lets a Unitree G1 listen, speak and move at the same time. It can answer a question mid-stride, switch actions when interrupted, or keep moving through a quick “mm-hmm.”
+**Movens-Live** lets a Unitree G1 listen, speak and move at the same time. In the clips below, G1 answers a question while walking backwards, switches actions when interrupted and keeps moving through a brief “mm-hmm.”
 
 <div align="center">
 <table>
@@ -66,14 +66,16 @@
 
 <p align="center"><sub>Click a GIF to watch with sound.</sub></p>
 
-## TODO
+<a id="todo"></a>
 
-- [x] Pretrained weights
-- [x] Training and inference code
-- [x] Evaluation
-- [x] Sim2Sim deployment in MuJoCo
-- [x] Movens-Duplex dataset and benchmark
-- [ ] Sim2Real deployment on Unitree G1
+## Release checklist
+
+- [x] Inference weights
+- [x] Training scripts and offline inference
+- [x] Benchmark scoring scripts
+- [x] Closed-loop simulation in MuJoCo (Sim2Sim)
+- [x] Movens-Duplex annotations and benchmark inputs
+- [ ] Unitree G1 deployment code (Sim2Real)
 
 ## Table of Contents
 
@@ -88,12 +90,12 @@
 
 ## 1. Install
 
-Use Linux with Python 3.10, CUDA 12.6 and an NVIDIA Ampere or newer GPU.
+Use Linux with Python 3.12, CUDA 12.6 and an NVIDIA Ampere or newer GPU.
 
 ```bash
 git clone https://github.com/yediong/Movens-Live.git
 cd Movens-Live
-python3.10 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip 'setuptools>=77' wheel packaging ninja psutil
 python -m pip install torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 \
@@ -109,7 +111,7 @@ hf download Qwen/Qwen2.5-Omni-3B --local-dir checkpoints/Qwen2.5-Omni-3B
 hf download Tinghong-Ye66/Movens-Live --local-dir checkpoints/Movens-Live
 ```
 
-The public weights were updated after the paper experiments and are for inference only.
+The public [inference weights](https://huggingface.co/Tinghong-Ye66/Movens-Live/blob/main/checkpoint.json) include 3,925 steps of motion fine-tuning after the paper experiments. The Movens-Live loader reads the saved parameters directly.
 
 ## 3. Offline Inference
 
@@ -134,7 +136,9 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. Training
 
-[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) provides annotations for 258,045 training and 512 validation sessions. The eight-GPU example below requires [prepared session tensors](docs/data.md).
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) provides annotations for 258,045 training and 512 validation sessions. Request access to the [source motions and instruction recordings](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data), then [prepare the training data](docs/data.md#training-tensors) in `data/prepared`.
+
+This example uses eight GPUs on one machine. See the [appendix](https://movens-live.github.io/static/movens-live.pdf#page=15) for the training setup used in the paper.
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -145,9 +149,13 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. Evaluation
 
-[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) covers six interaction tasks across 1,024 sessions. [Try one session](docs/data.md#benchmark) or follow the [evaluation protocol](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md).
+[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) covers six interaction tasks across 1,024 sessions. [Preview a session](docs/data.md#benchmark) or see [prediction formats and scoring instructions](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md).
 
-For local checks, `validation` reports loss on the validation set. `trajectory` measures joint and root pose errors against a frame-aligned reference.
+To obtain benchmark scores, run your model on the benchmark inputs and pass its predictions to the scorers.
+
+### Local checks
+
+`validation` measures loss on prepared sessions. `trajectory` measures pose errors against a frame-aligned reference motion you supply as `reference.npy`.
 
 ```bash
 python scripts/evaluate.py validation --checkpoint checkpoints/Movens-Live \

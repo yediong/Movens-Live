@@ -86,7 +86,7 @@ python scripts/render.py --motion outputs/sim2sim/motion.npy \
 
 ## 导出推理权重
 
-训练从基础模型开始，优化器从零初始化。参考配置使用八张 80 GB 的 A800。将 `RUN` 指向含有 `run_config.json` 的训练目录，`STEP` 设为已保存的步数，导出时使用新目录。
+训练从基础模型开始，优化器从零初始化。将 `RUN` 指向含有 `run_config.json` 的训练目录，`STEP` 设为已保存的步数，导出时使用新目录。
 
 ```bash
 python scripts/export_checkpoint.py --run "$RUN" --checkpoint "$RUN/checkpoints/ckpt_$STEP" \

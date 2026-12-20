@@ -86,7 +86,7 @@ python scripts/render.py --motion outputs/sim2sim/motion.npy \
 
 ## Export a checkpoint
 
-Training starts from the backbone with a fresh optimizer. The reference run uses eight A800 80 GB GPUs. Set `RUN` to the directory containing `run_config.json` and `STEP` to a saved step. Choose a new output directory.
+Training starts from the backbone with a fresh optimizer. Set `RUN` to the directory containing `run_config.json` and `STEP` to a saved step. Choose a new output directory.
 
 ```bash
 python scripts/export_checkpoint.py --run "$RUN" --checkpoint "$RUN/checkpoints/ckpt_$STEP" \

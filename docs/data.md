@@ -12,28 +12,42 @@ hf download Tinghong-Ye66/Movens-Duplex --repo-type dataset --local-dir data/dup
 python data/duplex/prepare.py example --split val
 ```
 
-The [public dataset](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) contains annotations and media references for 258,045 training and 512 validation sessions.
-
-- Restore [audio and video](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_all_1025/tree/a6c1b2c23bf82219c7c39b4285fb9cb90d7577b5/assets) using the [dataset instructions](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex#restore-the-assets). A full extraction needs about 78 GB plus the archive cache.
-- The [session loader](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d) reads the local SQLite index. Request access to [motion and instruction audio](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data) for replay.
+The public release contains 258,045 training and 512 validation sessions.
 
 ## Training tensors
 
-Training and validation read ordered `.pt` sessions. The feature cache and the complete conversion from annotations to tensors are not included. Point `--data` to a directory with the following layout.
+Follow the [installation and model download instructions](../README.md#1-install), install FFmpeg and request access to the [source motions and instruction recordings](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data). Preparation runs on CPU with Python 3.11 or 3.12 and uses only the processor files from the backbone.
+
+Start with one training session and one validation session.
+
+```bash
+python -m pip install -e '.[prepare]'
+hf auth login
+python scripts/prepare_data.py --limit 1 --output data/sample
+python scripts/check_release.py --data data/sample --limit 0
+```
+
+The [preparation script](../scripts/prepare_data.py) downloads annotations and the required media shards. It uses the [session replay loader](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d) to reconstruct motion and microphone audio, then applies the training transforms. The first run also builds motion indexes. To reuse extracted media, set `--work` to the directory containing `dataset/`.
+
+Check disk space before preparing both splits. The extracted media alone takes about 78 GB. Allow additional space for download caches, source motion and tensors. The two sample tensor files measured about 42 MiB and 93 MiB. A full export requires multiple terabytes. Repeating the command reuses completed sessions. Choose a new output directory when changing the processor or normalization settings.
+
+```bash
+python scripts/prepare_data.py --all --output data/prepared
+```
+
+Training and validation read the following directory.
 
 ```text
 data/prepared/
   train.jsonl
   val.jsonl
-  train/0000.pt
-  val/0000.pt
+  train/<prefix>/<id>.pt
+  val/<prefix>/<id>.pt
 ```
 
 Each manifest row specifies a session ID, the relative tensor path and the number of dense action steps.
 
-```json
-{"id":"session-0000","path":"train/0000.pt","steps":649}
-```
+`<prefix>` is the first two characters of the session ID.
 
 Each `.pt` is a dictionary saved with `torch.save`. Only load trusted files. Deserialization uses Python pickle. Each ID must match `source_id`, and every session needs both listening and motion frames.
 
@@ -50,7 +64,7 @@ Each action step contains normalized `actions[30,40]`, `states[1,40]`, `actions_
 
 Include `source_id`, `semantic_frame_id`, `progress`, `motion_duration_target_seconds` and `motion_duration_target_mask` on each step. The first step of each packet has `action_substep=0`, updates the semantic cache and includes `stream_input_ids`, `stream_attention_mask`, `stream_input_features` and `stream_feature_attention_mask`.
 
-Packets contain the causal audio features and visual frame-pair features used by the model, plus `reply_label` and `answer_target`. Audio features are produced by `prepare_streaming_audio_window`; video uses `PairEncoder` at 224×224, two frames per pair. Root40 conversion and normalization are defined in `motion_repr40.py` and `configs/train.json`. During inference the previous prediction supplies the 10 overlapping frames.
+Packets contain audio features, available camera frames, `reply_label` and `answer_target`. The training loader samples the latest visible frame from 5 fps clips on an 8 Hz clock. It stores 224×224 RGB frames for the visual encoder to process in pairs. Reply targets stay out of the microphone input. Root40 conversion and normalization are defined in `motion_repr40.py` and `configs/train.json`. During inference the previous prediction supplies the 10 overlapping frames.
 
 Run `python scripts/check_release.py --data data/prepared --limit 0` to check both manifests, session structure, time indices and tensor shapes.
 
@@ -67,6 +81,10 @@ python data/bench/prepare.py --case test-en-0000
 ```
 
 Open `data/bench/speech/test-en-0000/video.mp4` to preview the scene. For other cases, download both `archive` and `video_archive` when they differ. For adaptive speech evaluation, use the benchmark scheduler. A prerecorded clip cannot reproduce interruptions that depend on the robot’s reply.
+
+### Benchmark timing
+
+Motion time starts at the initial pose. At 0.4 s of motion, the model has heard the first 0.6 s of microphone audio. Use the [input clock](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/motion/causal_input.py) to feed the model and return exactly `motion_frames_50hz` frames, including the listening periods. The offline demo prepends 30 frames of the initial pose, so its `motion.npy` cannot go directly to the scorer.
 
 ### Motion quality
 
