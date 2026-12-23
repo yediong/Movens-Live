@@ -75,7 +75,7 @@
 - [x] 本地验证与轨迹评测脚本
 - [x] MuJoCo 闭环仿真（Sim2Sim）
 - [x] Movens-Duplex 训练集与验证集标注
-- [ ] Movens-Duplex Bench 评测数据与评分脚本（暂不公开）
+- [ ] Movens-Duplex Bench 评测数据与评分脚本
 - [ ] 宇树 G1 真机部署代码（Sim2Real）
 
 ## 目录

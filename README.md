@@ -75,7 +75,7 @@
 - [x] Local validation and trajectory evaluation scripts
 - [x] Closed-loop simulation in MuJoCo (Sim2Sim)
 - [x] Movens-Duplex training and validation annotations
-- [ ] Movens-Duplex Bench data and scoring scripts (currently private)
+- [ ] Movens-Duplex Bench data and scoring scripts
 - [ ] Unitree G1 deployment code (Sim2Real)
 
 ## Table of Contents
