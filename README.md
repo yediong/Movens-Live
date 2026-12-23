@@ -23,7 +23,7 @@
   <a href="https://movens-live.github.io/#video"><img src="docs/assets/links/demo.svg" alt="Video demo"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="docs/assets/links/tasks.svg" alt="Task gallery"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="docs/assets/links/code.svg" alt="GitHub code"></a>
-  <a href="https://arxiv.org/abs/2612.33213"><img src="docs/assets/links/paper.svg" alt="Paper (PDF)"></a>
+  <a href="https://arxiv.org/abs/2612.33213"><img src="docs/assets/links/paper.svg" alt="arXiv paper"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model weights"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="docs/assets/links/dataset.svg" alt="Dataset"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></a>

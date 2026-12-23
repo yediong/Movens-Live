@@ -22,6 +22,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://movens-live.github.io/"
+Paper = "https://arxiv.org/abs/2612.33213"
 Repository = "https://github.com/yediong/Movens-Live"
 Weights = "https://huggingface.co/Tinghong-Ye66/Movens-Live"
 Dataset = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"

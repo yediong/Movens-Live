@@ -23,7 +23,7 @@
   <a href="https://movens-live.github.io/#video"><img src="assets/links/demo-zh.svg" alt="真机演示"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="assets/links/tasks-zh.svg" alt="任务示例"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="assets/links/code-zh.svg" alt="GitHub 代码"></a>
-  <a href="https://arxiv.org/abs/2612.33213"><img src="assets/links/paper-zh.svg" alt="论文"></a>
+  <a href="https://arxiv.org/abs/2612.33213"><img src="assets/links/paper-zh.svg" alt="arXiv 论文"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="assets/links/dataset-zh.svg" alt="数据集"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="assets/links/benchmark-zh.svg" alt="评测基准"></a>
