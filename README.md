@@ -72,9 +72,10 @@
 
 - [x] Inference weights
 - [x] Training scripts and offline inference
-- [x] Benchmark scoring scripts
+- [x] Local validation and trajectory evaluation scripts
 - [x] Closed-loop simulation in MuJoCo (Sim2Sim)
-- [x] Movens-Duplex annotations and benchmark inputs
+- [x] Movens-Duplex training and validation annotations
+- [ ] Movens-Duplex Bench data and scoring scripts (currently private)
 - [ ] Unitree G1 deployment code (Sim2Real)
 
 ## Table of Contents

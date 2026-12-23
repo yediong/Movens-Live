@@ -72,9 +72,10 @@
 
 - [x] 推理权重
 - [x] 训练脚本与离线推理
-- [x] 基准评测脚本
+- [x] 本地验证与轨迹评测脚本
 - [x] MuJoCo 闭环仿真（Sim2Sim）
-- [x] Movens-Duplex 训练与验证标注、评测输入
+- [x] Movens-Duplex 训练集与验证集标注
+- [ ] Movens-Duplex Bench 评测数据与评分脚本（暂不公开）
 - [ ] 宇树 G1 真机部署代码（Sim2Real）
 
 ## 目录
