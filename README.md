@@ -23,7 +23,7 @@
   <a href="https://movens-live.github.io/#video"><img src="docs/assets/links/demo.svg" alt="Video demo"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="docs/assets/links/tasks.svg" alt="Task gallery"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="docs/assets/links/code.svg" alt="GitHub code"></a>
-  <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="docs/assets/links/paper.svg" alt="Paper (PDF)"></a>
+  <a href="https://arxiv.org/abs/2612.33213"><img src="docs/assets/links/paper.svg" alt="Paper (PDF)"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model weights"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="docs/assets/links/dataset.svg" alt="Dataset"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></a>
@@ -32,7 +32,7 @@
 **English** &nbsp;|&nbsp; [简体中文](docs/README.zh-CN.md)
 
 <p>
-  <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="docs/assets/overview.webp" width="900" alt="Figure 1. Movens-Live interaction, benchmark and timeline"></a>
+  <a href="https://arxiv.org/pdf/2612.33213#page=1"><img src="docs/assets/overview.webp" width="900" alt="Figure 1. Movens-Live interaction, benchmark and timeline"></a>
 </p>
 
 </div>
@@ -138,7 +138,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 [Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) provides annotations for 258,045 training and 512 validation sessions. Request access to the [source motions and instruction recordings](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data), then [prepare the training data](docs/data.md#training-tensors) in `data/prepared`.
 
-This example uses eight GPUs on one machine. See the [appendix](https://movens-live.github.io/static/movens-live.pdf#page=15) for the training setup used in the paper.
+This example uses eight GPUs on one machine. See the [appendix](https://arxiv.org/pdf/2612.33213#page=15) for the training setup used in the paper.
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -185,9 +185,12 @@ The code uses [Apache 2.0](LICENSE) (see [NOTICE](NOTICE)). Model weights use a 
 
 ```bibtex
 @misc{ye2026movenslive,
-  title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
-  year   = {2026},
-  url    = {https://movens-live.github.io/}
+  title         = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
+  author        = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  year          = {2026},
+  eprint        = {2612.33213},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.33213}
 }
 ```

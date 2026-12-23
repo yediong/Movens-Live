@@ -23,7 +23,7 @@
   <a href="https://movens-live.github.io/#video"><img src="assets/links/demo-zh.svg" alt="真机演示"></a>
   <a href="https://movens-live.github.io/#tasks"><img src="assets/links/tasks-zh.svg" alt="任务示例"></a>
   <a href="https://github.com/yediong/Movens-Live"><img src="assets/links/code-zh.svg" alt="GitHub 代码"></a>
-  <a href="https://movens-live.github.io/static/movens-live.pdf"><img src="assets/links/paper-zh.svg" alt="论文"></a>
+  <a href="https://arxiv.org/abs/2612.33213"><img src="assets/links/paper-zh.svg" alt="论文"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="assets/links/dataset-zh.svg" alt="数据集"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="assets/links/benchmark-zh.svg" alt="评测基准"></a>
@@ -32,7 +32,7 @@
 [English](../README.md) &nbsp;|&nbsp; **简体中文**
 
 <p>
-  <a href="https://movens-live.github.io/static/movens-live.pdf#page=1"><img src="assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>
+  <a href="https://arxiv.org/pdf/2612.33213#page=1"><img src="assets/overview.webp" width="900" alt="论文首图，展示交互场景、评测任务与动作时间线"></a>
 </p>
 
 </div>
@@ -138,7 +138,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 [Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 提供 258,045 条训练标注和 512 条验证标注。请先申请[原始动作与指令录音](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data)的访问权限，再按[数据准备指南](data.zh-CN.md#训练张量)生成 `data/prepared`。
 
-下方命令以单机八卡为例。论文实验使用的配置见[附录](https://movens-live.github.io/static/movens-live.pdf#page=15)。
+下方命令以单机八卡为例。论文实验使用的配置见[附录](https://arxiv.org/pdf/2612.33213#page=15)。
 
 ```bash
 torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train.json \
@@ -185,9 +185,12 @@ python scripts/sim2sim.py --checkpoint checkpoints/Movens-Live \
 
 ```bibtex
 @misc{ye2026movenslive,
-  title  = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
-  author = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
-  year   = {2026},
-  url    = {https://movens-live.github.io/}
+  title         = {Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and Whole-Body Motion},
+  author        = {Ye, Tinghong and Bu, Wendong and Pang, Xinglei and Li, Zekai and Long, Yujin and Liu, Zhiyuan and Ma, Tao and Li, Juncheng and Xiao, Jun and Zhuang, Yueting and Tang, Siliang},
+  year          = {2026},
+  eprint        = {2612.33213},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.33213}
 }
 ```

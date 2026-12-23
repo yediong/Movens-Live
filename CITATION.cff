@@ -4,7 +4,7 @@ title: "Movens-Live: Humanoid Full-Duplex Interaction with Concurrent Speech and
 type: software
 version: 0.1.0
 license: Apache-2.0
-repository-code: "https://github.com/yediong/Movens-Live"
+repository-code: "https://github.com/yediong/Movens-Live"\nurl: "https://arxiv.org/abs/2612.33213"\nidentifiers:\n  - type: other\n    value: "arXiv:2612.33213"\n    description: "arXiv preprint"
 authors:
   - family-names: Ye
     given-names: Tinghong
