@@ -19,7 +19,7 @@ from tqdm import tqdm
 from movens_live.config.io import load_config
 from movens_live.data.prepare import prepare_session, save_split
 
-DATA = ("Tinghong-Ye66/Movens-Duplex", "217f47229e716a5e02c4738c6a383315decc31a8")
+DATA = ("Tinghong-Ye66/Movens-Duplex", "1809192489bae754ecf4485b2b46087580e7bb6f")
 MEDIA = ("Tinghong-Ye22/data_vqa_all_1025", "a6c1b2c23bf82219c7c39b4285fb9cb90d7577b5")
 REPLAY = ("Tinghong-Ye22/data_vqa_pipeline_1025", "ea23de1ebf62e547b04d87cec81126e38a45ce8d")
 TOTALS = {"train": 258045, "val": 512}
