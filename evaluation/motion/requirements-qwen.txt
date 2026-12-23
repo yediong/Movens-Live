@@ -1,0 +1,7 @@
+numpy==1.26.4
+transformers==5.20.2
+qwen-vl-utils==0.0.14
+accelerate==1.15.0
+av==17.1.0
+Pillow==12.3.0
+huggingface-hub==1.33.0

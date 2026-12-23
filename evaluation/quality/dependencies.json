@@ -1,0 +1,9 @@
+{
+  "repo": "starstone3/HFD-Motion-Quality-Eval",
+  "revision": "b4f10ba13d414f819b3ee60d472ae7ec1197f220",
+  "folder": "motion-quality-v1",
+  "files": {
+    "vendor/OMG_code_20260927.tar.gz": "a62c23b723a5778f13ded2b4b4eccce39257d4362c5ad2f7e4da7ec5cb9369e0",
+    "vendor/OmniHM_bench_code_20260927.tar.gz": "0d5a631a11c5a499f40f578f641671a3006564d030ef6b22d3a391973f6d2137"
+  }
+}

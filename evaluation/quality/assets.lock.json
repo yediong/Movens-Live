@@ -1,0 +1,32 @@
+{
+  "evaluator_checkpoint": {
+    "repo_id": "THU-MARS/OMG",
+    "revision": "0dd88abd8367d3e20f4cc1c569c2b3be146240d1",
+    "filename": "evaluator/step_004000.pt",
+    "sha256": "e346790c5ce33c42840aa19f7fcc2891a4cab27e0d92e23bfaff7d48cb339c40",
+    "bytes": 251412122
+  },
+  "tracking_onnx": {
+    "repo_id": "HorizonRobotics/HoloMotion_models",
+    "revision": "b656e063caa7b564b9dce9044bb1e38afc54832a",
+    "filename": "holomotion_v1.2_motion_tracking_model/exported/model.onnx",
+    "sha256": "96e917b7de78605b1e2ee3666ed59f3d4ed5111df3325b56e59fdfdf0ef99225",
+    "bytes": 257725153
+  },
+  "t5_path": {
+    "repo_id": "google-t5/t5-3b",
+    "revision": "bed96aab9ee46012a5046386105ee5fd0ac572f0",
+    "files": {
+      "config.json": "2a86b9ed3ab32f85ef32bb8bc9a42f3aa12910f483fd75c06de09dfa36eb2dac",
+      "spiece.model": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+      "tokenizer.json": "d2acde0d8d71dd30a711834b07781b9c89feaac33fd332f60507699282740066",
+      "model.safetensors": "a0e6c24ae12dd1c39e454fede314b20311c9e83e9e785b0141e8586010ef7766"
+    },
+    "bytes": {
+      "config.json": 1202,
+      "spiece.model": 791656,
+      "tokenizer.json": 1389353,
+      "model.safetensors": 11406460256
+    }
+  }
+}

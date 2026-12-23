@@ -1,0 +1,5 @@
+# Match torchaudio 2.8.0 and torchvision 0.23.0 to the separately installed torch 2.8.0 CUDA build.
+timm==1.0.22
+librosa==0.11.0
+tqdm==4.67.1
+typing_extensions==4.15.0

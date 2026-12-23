@@ -1,0 +1,6 @@
+numpy==1.26.4
+scipy==1.15.3
+mujoco==3.7.0
+imageio-ffmpeg==0.6.0
+huggingface-hub==0.36.2
+pytest==9.1.1

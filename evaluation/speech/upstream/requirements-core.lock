@@ -1,0 +1,18 @@
+# Python 3.12. Install torch 2.8.0 / torchaudio 2.8.0 / torchvision 0.23.0 separately.
+# Exact versions used by the evaluator; no TorchCodec is required for NumPy PCM.
+setuptools==80.9.0
+numpy==1.26.4
+scipy==1.15.3
+soundfile==0.14.0
+Pillow==11.3.0
+av==16.0.1
+requests==2.32.5
+huggingface-hub==0.35.3
+transformers==4.57.0
+tokenizers==0.22.2
+webrtcvad-wheels==2.0.14
+jiwer==4.0.0
+rapidfuzz==3.14.3
+zhon==2.1.1
+zhconv==1.4.3
+pytest==9.1.1

@@ -72,30 +72,87 @@ python scripts/check_release.py --data data/prepared --limit 0
 
 ## Movens-Duplex Bench
 
-先从[评测集](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench)下载一段中文交互，包含麦克风录音、相机视频和 G1 初始姿态。语种以 `index/test.jsonl` 中的 `language` 为准。
+可先用合成输入运行 [CPU 测试](../evaluation/#run-the-tests)。完整评分需要将评测包放在 `data/bench/` 下，包含 `case_ids.json`、`index/`、`inputs/`、`references/`、`motion/`、`quality/` 和 `speech/`。以下命令均在仓库根目录执行。动作识别、视觉语言模型、动作质量和语音评测分别使用独立环境。
 
 ```bash
-hf download Tinghong-Ye66/Movens-Duplex-Bench prepare.py index/test.jsonl inputs/part-00.tar \
-  --repo-type dataset --local-dir data/bench
-python data/bench/prepare.py --case test-en-0000
+python evaluation/prepare.py --benchmark data/bench
+python evaluation/motion/interaction.py verify --benchmark data/bench
 ```
 
-打开 `data/bench/speech/test-en-0000/video.mp4` 预览。更换样本时，如果 `archive` 和 `video_archive` 不同，两个文件都要下载。语音评测请使用随附的调度器，部分打断时机取决于机器人实际播放的回复。
+### 动作预测
 
-### 评测时间轴
+每个会话保存为 `predictions/<case_id>.npz`，包含形状为 `[T, 36]` 的 `qpos_36`、标量 `fps` 和字符串 `layout="xyz_wxyz_native29"`。每帧依次为根节点位置 XYZ、单位四元数 WXYZ 和 [29 个原生关节角](../evaluation/motion/joints.py)。在 50 Hz 下，`T` 必须等于 `motion_frames_50hz`，并保留聆听时段。离线演示输出额外包含 30 帧初始姿态，不能直接用于评分。
 
-动作评测从初始姿态开始计时。动作时间为 0.4 秒时，模型可使用麦克风前 0.6 秒的录音。按[输入时钟](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/motion/causal_input.py)逐步提供音频，每条轨迹保留恰好 `motion_frames_50hz` 帧，包含聆听阶段。离线演示脚本会在开头写入 30 帧初始姿态，生成的 `motion.npy` 不能直接交给评分脚本。
+每次决策时通过 [CausalInput](../evaluation/motion/causal_input.py) 读取已到达的输入。动作时间从初始姿态开始，0.4 秒时可读取麦克风前 0.6 秒的音频。纯音频推理应忽略文本。
+
+### 动作交互
+
+使用 Linux、支持 CUDA 的 PyTorch 和 OSMesa。将 `QWEN_PYTHON` 设为独立环境中 Python 的绝对路径，该环境需安装相互匹配的 PyTorch 和 torchvision。若每个会话保存为 HFD 绝对姿态数组，导入时使用 `--format hfd-abs-npy --fps 50`。
+
+```bash
+python -m pip install -r evaluation/motion/requirements-eval.txt
+"$QWEN_PYTHON" -m pip install -r evaluation/motion/requirements-qwen.txt
+python evaluation/fetch_dependencies.py motion
+python evaluation/motion/download_assets.py qwen --output checkpoints/bench/qwen
+python evaluation/motion/interaction.py init --benchmark data/bench --run runs/motion \
+  --model candidate --qwen-path checkpoints/bench/qwen --qwen-python "$QWEN_PYTHON"
+python evaluation/motion/interaction.py import --run runs/motion \
+  --source predictions --format native-qpos-npz
+python evaluation/motion/interaction.py evaluate --run runs/motion --gpus 0
+```
+
+结果写入 `runs/motion/report/paper_motion.csv`。使用两张显卡时可指定 `--gpus 0,1`。
 
 ### 动作质量
 
-每个会话准备一个 `predictions/<case_id>.npz`，保留聆听时段。文件包含按 G1 原生关节顺序排列的 `qpos_36`、帧率 `fps` 和布局 `layout="xyz_wxyz_native29"`。关节顺序、时序及另一种 NPY 输入格式见[评测说明](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
+在 CPU 上安装 NumPy 和 SciPy 后，可先检查预测轨迹。打包程序读取全部 1,024 条轨迹，从其中 1,010 个会话按 30 Hz 提取 2,112 个固定窗口。
 
 ```bash
-hf download Tinghong-Ye66/Movens-Duplex-Bench --repo-type dataset --local-dir data/bench
 python scripts/evaluate.py motion-quality --benchmark data/bench \
-  --source predictions --output outputs/quality --pack-only
+  --source predictions --output runs/quality --pack-only
 ```
 
-这条命令在 CPU 上调用评测集的打包程序，读入 1,024 条完整轨迹，从其中 1,010 条提取 2,112 个固定窗口。正式评分需要切换到动作质量评测环境，按说明[下载评测权重](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#motion-quality)，再将 `--pack-only` 换成 `--assets data/bench/weights/quality.json`。输出的 `paper_quality.json` 已按论文单位换算。
+正式评分使用 Git、Python 3.10 和针对 CUDA 12.8 的 PyTorch 2.7.1，评测权重需至少 15 GB 空间。[评分程序](../evaluation/quality/tools/run_official_batched.py) 每次对 16 个样本做正向运动学计算，检索仍按每批 32 个样本执行。
 
-[语音评测](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md#speech-evaluation)使用独立环境。完整评分可能将音频和文本发送到付费服务。只检查本地录制文件时使用 `--stage check`。
+```bash
+python -m pip install -r evaluation/quality/requirements.txt
+python evaluation/fetch_dependencies.py quality
+python evaluation/quality/download_assets.py --output checkpoints/bench/quality \
+  --config checkpoints/bench/quality.json
+python scripts/evaluate.py motion-quality --benchmark data/bench --source predictions \
+  --output runs/quality --assets checkpoints/bench/quality.json --device cuda
+```
+
+`runs/quality/paper_quality.json` 中的 FID 和 C-Slide 已按论文单位换算。
+
+### 语音评测
+
+使用 Python 3.12，安装支持 CUDA 的 torch 2.8.0、torchaudio 2.8.0 和 torchvision 0.23.0。从 `data/bench/index/test.jsonl` 选择 `CASE_ID`。[示例](../evaluation/speech/example.py) 使用静音输出检查输入时序。
+
+```bash
+python -m pip install -r evaluation/speech/upstream/requirements-core.lock \
+  -r evaluation/speech/upstream/requirements-speech-quality.lock
+python evaluation/speech/example.py --benchmark data/bench --case "$CASE_ID"
+```
+
+逐个会话调用 `play`，传入 `outputs/speech/<case_id>/` 和模型回调。用 `stream.output` 提交音频、采样率、可用时间、已消费的输入截止时间、预期文本和话轮结束标记。模型主动停止时调用 `stream.native_stop`。保留生成的 `results.json`、`assistant_audio.wav`、`dynamic_input.wav` 和 `status.json`。[配置文件](../evaluation/speech/config.example.json) 中的相对路径以文件所在目录为准。先在本地检查录制结果。
+
+```bash
+python evaluation/speech/run_evaluation.py --config evaluation/speech/config.example.json --stage check
+```
+
+完整评分可能将音频和文本发送至付费外部服务。请确认有权发送这些输入。在 `~/.config/hfd-eval/qwen.env` 中设置 `DASHSCOPE_API_KEY`、`QWEN_BASE_URL` 和 `QWEN_MODEL`，并用 `BUDGET_CNY` 指定人民币预算上限。续跑时保留原运行目录。
+
+```bash
+python evaluation/speech/upstream/tools/fetch_locked_assets.py --group all
+python evaluation/speech/run_evaluation.py --config evaluation/speech/config.example.json \
+  --stage all --api-budget-cny "$BUDGET_CNY"
+python evaluation/paper_table.py speech runs/bench/speech/candidate/scores/per_event.jsonl \
+  --benchmark data/bench > runs/bench/speech/paper_speech.json
+```
+
+语音质量结果和排除记录见 `runs/bench/speech/` 下的 `summary.json` 及明细文件。
+
+### 结果汇总
+
+动作与语音交互各汇总 14 项结果。停止延迟取已观测延迟的中位数，单位为秒。动作比率将适用但未判定的事件按不利结果计入，语音比率按排除规则处理后使用已观测结果。报告百分比时一并列出分母与缺失数。

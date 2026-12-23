@@ -35,13 +35,12 @@ def main():
     scoring.add_argument("--pack-only", action="store_true", help="Prepare windows without scoring")
     args = parser.parse_args()
     if args.mode == "motion-quality":
-        root = args.benchmark.resolve() / "quality"
-        scorer = root / "score.py"
-        if not scorer.is_file():
-            parser.error("Expected quality/score.py in the downloaded Movens-Duplex-Bench folder")
+        scorer = Path(__file__).resolve().parents[1] / "evaluation" / "quality" / "score.py"
         command = [
             sys.executable,
             str(scorer),
+            "--benchmark",
+            str(args.benchmark.expanduser().resolve()),
             "--source",
             str(args.source),
             "--output",
@@ -50,12 +49,6 @@ def main():
         if args.pack_only:
             command.append("--pack-only")
         else:
-            if not (root / "tools/run_official_batched.py").is_file():
-                parser.error(
-                    "Missing quality/tools/run_official_batched.py. Refresh Movens-Duplex-Bench "
-                    "from Hugging Face before scoring."
-                )
-            subprocess.run([sys.executable, str(root / "quality.py")], check=True)
             command.extend(["--assets", str(args.assets), "--device", args.device])
         subprocess.run(command, check=True)
         return

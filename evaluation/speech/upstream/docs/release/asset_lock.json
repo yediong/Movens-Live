@@ -1,0 +1,88 @@
+{
+  "download_endpoint": "https://huggingface.co",
+  "authentication": false,
+  "archives": [
+    {
+      "name": "UTMOSv2_source",
+      "archive": "vendor/UTMOSv2.tar.gz",
+      "sha256": "7ce733268c264722489d61cc0f52921e15a6932da920daf8d030da3892af325c",
+      "extract_to": "vendor/UTMOSv2",
+      "groups": [
+        "speech-quality"
+      ],
+      "url": "https://codeload.github.com/sarulab-speech/UTMOSv2/tar.gz/cc2700db57bb83ee13dc31ebe1b868c254e15d09"
+    },
+    {
+      "name": "Seed-TTS-eval",
+      "archive": "vendor/seed-tts-eval.tar.gz",
+      "sha256": "33d2b32369ab1ffb05dab07ddd007357dc1ba5167266438495ea72921d6cb8b1",
+      "extract_to": "vendor/seed-tts-eval",
+      "groups": [
+        "speech-quality"
+      ],
+      "url": "https://codeload.github.com/BytedanceSpeech/seed-tts-eval/tar.gz/752f4297f090c46bb1a55a1f7439e5944ddefe8d"
+    }
+  ],
+  "models": [
+    {
+      "name": "asr",
+      "repository": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "local_dir": "vendor/models/whisper-large-v3",
+      "patterns": [
+        "*.json",
+        "*.txt",
+        "*.model",
+        "model.safetensors"
+      ],
+      "files": {
+        "model.safetensors": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95"
+      },
+      "groups": [
+        "asr"
+      ]
+    },
+    {
+      "name": "judge",
+      "repository": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "local_dir": "vendor/models/Qwen3-4B-Instruct-2507",
+      "patterns": [
+        "*.json",
+        "*.txt",
+        "*.model",
+        "*.safetensors"
+      ],
+      "groups": [
+        "judge"
+      ]
+    },
+    {
+      "name": "UTMOSv2",
+      "repository": "sarulab-speech/UTMOSv2",
+      "revision": "506474f2b33dc77c234d668cc419be1861899cad",
+      "local_dir": "vendor/models/UTMOSv2",
+      "patterns": [
+        "fold0_s42_best_model.pth"
+      ],
+      "groups": [
+        "speech-quality"
+      ]
+    },
+    {
+      "name": "wav2vec2-base",
+      "repository": "facebook/wav2vec2-base",
+      "revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+      "local_dir": "vendor/models/wav2vec2-base",
+      "patterns": [
+        "config.json",
+        "preprocessor_config.json",
+        "pytorch_model.bin"
+      ],
+      "groups": [
+        "speech-quality"
+      ]
+    }
+  ],
+  "source_revision_policy": "immutable revision and archive SHA256; no resolution of main"
+}

@@ -26,7 +26,7 @@
   <a href="https://arxiv.org/abs/2612.33213"><img src="docs/assets/links/paper.svg" alt="arXiv paper"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="docs/assets/links/model.svg" alt="Model weights"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="docs/assets/links/dataset.svg" alt="Dataset"></a>
-  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></a>
+  <a href="evaluation/"><img src="docs/assets/links/benchmark.svg" alt="Benchmark"></a>
 </p>
 
 **English** &nbsp;|&nbsp; [简体中文](docs/README.zh-CN.md)
@@ -72,10 +72,10 @@
 
 - [x] Inference weights
 - [x] Training scripts and offline inference
-- [x] Local validation and trajectory evaluation scripts
+- [x] [Benchmark evaluation scripts](evaluation/)
 - [x] Closed-loop simulation in MuJoCo (Sim2Sim)
 - [x] Movens-Duplex training and validation annotations
-- [ ] Movens-Duplex Bench data and scoring scripts
+- [ ] Movens-Duplex Bench
 - [ ] Unitree G1 deployment code (Sim2Real)
 
 ## Table of Contents
@@ -150,9 +150,9 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. Evaluation
 
-[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) covers six interaction tasks across 1,024 sessions. [Preview a session](docs/data.md#benchmark) or see [prediction formats and scoring instructions](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md).
+Movens-Duplex Bench covers six interaction tasks across 1,024 sessions. The [scorers](evaluation/) evaluate motion interaction, motion quality and speech. Full evaluation requires benchmark inputs and reference annotations.
 
-To obtain benchmark scores, run your model on the benchmark inputs and pass its predictions to the scorers.
+[Prediction formats and scoring instructions](docs/data.md#benchmark)
 
 ### Local checks
 

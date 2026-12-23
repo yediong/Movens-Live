@@ -26,7 +26,7 @@ Paper = "https://arxiv.org/abs/2612.33213"
 Repository = "https://github.com/yediong/Movens-Live"
 Weights = "https://huggingface.co/Tinghong-Ye66/Movens-Live"
 Dataset = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"
-Benchmark = "https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"
+Benchmark = "https://github.com/yediong/Movens-Live/tree/main/evaluation"
 
 [project.optional-dependencies]
 prepare = ["pandas==2.2.3", "PyYAML>=6", "tyro>=0.9", "requests>=2.31"]

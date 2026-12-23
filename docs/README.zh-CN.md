@@ -26,7 +26,7 @@
   <a href="https://arxiv.org/abs/2612.33213"><img src="assets/links/paper-zh.svg" alt="arXiv 论文"></a>
   <a href="https://huggingface.co/Tinghong-Ye66/Movens-Live"><img src="assets/links/model-zh.svg" alt="模型权重"></a>
   <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex"><img src="assets/links/dataset-zh.svg" alt="数据集"></a>
-  <a href="https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench"><img src="assets/links/benchmark-zh.svg" alt="评测基准"></a>
+  <a href="data.zh-CN.md#benchmark"><img src="assets/links/benchmark-zh.svg" alt="评测基准"></a>
 </p>
 
 [English](../README.md) &nbsp;|&nbsp; **简体中文**
@@ -72,10 +72,10 @@
 
 - [x] 推理权重
 - [x] 训练脚本与离线推理
-- [x] 本地验证与轨迹评测脚本
+- [x] [基准评测脚本](../evaluation/)
 - [x] MuJoCo 闭环仿真（Sim2Sim）
 - [x] Movens-Duplex 训练集与验证集标注
-- [ ] Movens-Duplex Bench 评测数据与评分脚本
+- [ ] Movens-Duplex Bench
 - [ ] 宇树 G1 真机部署代码（Sim2Real）
 
 ## 目录
@@ -150,9 +150,9 @@ torchrun --standalone --nproc_per_node=8 scripts/train.py --config configs/train
 
 ## 5. 评测
 
-[Movens-Duplex Bench](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench) 包含 1,024 段交互，覆盖六类任务。[查看评测样本](data.zh-CN.md#benchmark) 或阅读[预测格式与评分步骤](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex-Bench/blob/main/EVALUATION.md)。
+Movens-Duplex Bench 包含 1,024 段会话，覆盖六类交互任务。[评分脚本](../evaluation/)分别评测动作交互、动作质量和语音。完整评分需要评测输入和参考标注。
 
-计算基准分数时，先在评测输入上运行模型，再将预测结果交给评分脚本。
+[预测格式与评分步骤](data.zh-CN.md#benchmark)
 
 ### 本地检查
 

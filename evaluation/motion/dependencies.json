@@ -1,0 +1,21 @@
+{
+  "repo": "starstone3/HFD-Motion-Interaction-Eval",
+  "revision": "ec6ded333e48b62753d3d1c0205f3552084f77db",
+  "folder": "hfd-interaction-v1",
+  "files": {
+    "assets/robot.tar.gz": "5686693242cc5b25c0f07ed76e8b4fc0519d909a8f8990ad956343aed3388807",
+    "bench/artifacts/motion_interaction/frozen_5c04cec/dependencies/listen_bank.npz": "7e389d87d826a3bff9bdf476e867cf924f8fa201dae08e5785db9773c5170da0",
+    "bench/artifacts/motion_interaction/frozen_5c04cec/dependencies/listen_selected.json": "f31948656e7d8241cfcfe1b81b15db5fc7ff8a06e7ab98f079eb27be8d81a99f",
+    "bench/artifacts/motion_interaction/frozen_5c04cec/dependencies/scales.json": "50c0f6242da6272192a06bf40b131b83c6d1c0f5e57d6cf922f09d9853a0574c",
+    "scripts/infer/render_hfd_motion.py": "2e78152170daee47979679e88ba2dcbc68c524671079aea8e3c1dfb4111330ed",
+    "vendor/OMG/assets/robots/g1/g1_29dof.urdf": "e1dc89366bf96aa33ba4ef211884f6d81320ddd2ac6f8b1ad82986e64008be31",
+    "vendor/OMG/assets/robots/g1/g1_kinematics.json": "4699efa6f6b2dca3bd32edc9ab43eac19ee7268beb1ee95e800dbd031fe32d90",
+    "vendor/OMG/src/omg/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/OMG/src/omg/robots/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/OMG/src/omg/robots/g1/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/OMG/src/omg/robots/g1/kinematics.py": "c8adbae0d96ef85ba948e27f1fb16bed35d8529c08a6d71d1943d31644585db4",
+    "vendor/OMG/src/omg/utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/OMG/src/omg/utils/rotation_conversions.py": "627ead38f2e15b0001eea501f6be09e7b6c309c21f1938ef419f65f8e1eb7ea5",
+    "vendor/OMG/LICENSE": "143148354c0fef6ed84d6bafda0d69b9b74e61c5fd2a6fd242498166beb26dd3"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "split": "val",
+  "frozen": true,
+  "calibration_type": "technical_VAD_only",
+  "human_behavior_calibrated": false,
+  "vad": {
+    "aggressiveness": 2,
+    "frame_ms": 20,
+    "merge_gap_seconds": 0.2
+  },
+  "merge_gap_source": "fixed_utterance_envelope; does_not_define_complete_stop",
+  "temporal_resolution_seconds": 0.02,
+  "validation_assets": 512
+}

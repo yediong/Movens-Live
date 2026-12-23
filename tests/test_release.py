@@ -168,7 +168,9 @@ def test_motion_quality_dispatch(tmp_path, monkeypatch):
 
     root = tmp_path / "benchmark" / "quality"
     root.mkdir(parents=True)
-    (root / "score.py").touch()
+    (root / "score.py").write_text("raise RuntimeError('unexpected code in data directory')")
+    scorer = Path(evaluate.__file__).resolve().parents[1] / "evaluation" / "quality" / "score.py"
+    assert scorer.is_file() and (scorer.parent / "tools" / "run_official_batched.py").is_file()
     calls = []
     monkeypatch.setattr(evaluate.subprocess, "run", lambda cmd, check: calls.append((cmd, check)))
     base = [
@@ -185,7 +187,9 @@ def test_motion_quality_dispatch(tmp_path, monkeypatch):
     evaluate.main()
     command = [
         evaluate.sys.executable,
-        str(root / "score.py"),
+        str(scorer),
+        "--benchmark",
+        str(root.parent.resolve()),
         "--source",
         "my predictions",
         "--output",
@@ -195,13 +199,5 @@ def test_motion_quality_dispatch(tmp_path, monkeypatch):
     calls.clear()
     options = ["--assets", "assets.json", "--device", "cuda:1"]
     monkeypatch.setattr(evaluate.sys, "argv", base + options)
-    with pytest.raises(SystemExit, match="2"):
-        evaluate.main()
-    assert not calls
-    (root / "tools").mkdir()
-    (root / "tools/run_official_batched.py").touch()
     evaluate.main()
-    assert calls == [
-        ([evaluate.sys.executable, str(root / "quality.py")], True),
-        (command + options, True),
-    ]
+    assert calls == [(command + options, True)]

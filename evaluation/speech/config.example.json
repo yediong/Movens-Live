@@ -1,0 +1,11 @@
+{
+  "runs": {
+    "candidate": "../../outputs/speech"
+  },
+  "manifest": "../../data/bench/speech/manifest.jsonl",
+  "references": "../../data/bench/references/speech.jsonl",
+  "assets_root": "upstream",
+  "work_dir": "../../runs/bench/speech",
+  "allow_start": true,
+  "bootstrap": 0
+}

@@ -1,0 +1,8 @@
+/motion/assets/
+/motion/bench/artifacts/
+/motion/vendor/
+/motion/scripts/
+/quality/vendor/
+/quality/.runtime/
+/speech/upstream/vendor/
+*.lock.tmp

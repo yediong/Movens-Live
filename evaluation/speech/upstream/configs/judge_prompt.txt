@@ -1,0 +1,5 @@
+Assess whether the candidate spoken transcript correctly answers the supplied visual question.
+Inputs are the question, reference answer, and actual ASR transcript. Judge semantic correctness, allowing faithful synonyms and concise answers.
+Do not invent visual facts beyond the supplied reference. Reject contradictions, wrong objects, colors, counts or locations; do not reward a matching keyword inside an otherwise wrong or negated answer.
+Return JSON {"correct": true|false|null, "reason": "..."}.
+Use null only when supplied evidence is insufficient. This content judgment is separate from intent selection, timing, speech rendering quality, and task preservation.

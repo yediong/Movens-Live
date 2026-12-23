@@ -1,0 +1,57 @@
+{
+  "work_dir": "artifacts/prepared",
+  "reports_dir": "reports",
+  "expected_sessions": 1024,
+  "seed": 260127,
+  "protocol": {
+    "audio_packet_seconds": 0.6,
+    "audio_stride_seconds": 0.4,
+    "camera_tick_hz": 8,
+    "motion_hz": 50,
+    "replay": "fixed_timeline",
+    "clock": "session_seconds",
+    "output_tail_seconds": 10
+  },
+  "detectors": {
+    "calibration": "configs/vad_calibration.json",
+    "frozen": false,
+    "speech": {
+      "vad_backend": "webrtcvad-wheels==2.0.14",
+      "model_path": null,
+      "asr_model_path": "vendor/models/whisper-large-v3",
+      "asr_backend": "transformers_whisper"
+    },
+    "motion": {
+      "semantic_evaluator": null,
+      "tracker": null
+    }
+  },
+  "judge": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "prompt": "configs/judge_prompt.txt",
+    "human_calibration": null,
+    "backend": "local_transformers",
+    "local_path": "vendor/models/Qwen3-4B-Instruct-2507",
+    "weights_manifest_sha256": "45ba5b8b179211a84e763d2c11f393407912c90a328ef3a3c9238fda0a413787",
+    "max_new_tokens": 256,
+    "do_sample": false,
+    "seed": 0,
+    "provisional_until_human_Val_review": true
+  },
+  "thresholds": {
+    "response_deadline_seconds": null,
+    "stop_deadline_seconds": null,
+    "jts_frozen": false
+  },
+  "hfd": {
+    "pause_manifest": null
+  },
+  "pipeline_root": "external/data_vqa_pipeline_1025/releases/hesitation_prefix_1030/code",
+  "pipeline_revision": "ea23de1ebf62e547b04d87cec81126e38a45ce8d",
+  "split": "test",
+  "native_constructor_cache": "external/native-constructor-val.pkl",
+  "startup_index_cache_dir": "artifacts/native_indexes",
+  "sources_dir": "artifacts/sources",
+  "source_data_root": "data/hfd_data"
+}

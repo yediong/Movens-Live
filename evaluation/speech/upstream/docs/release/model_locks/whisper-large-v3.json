@@ -1,0 +1,9 @@
+{
+  "model_config_sha256": "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b",
+  "backend": "transformers",
+  "decode": "greedy",
+  "timestamps": "word",
+  "model_weights_sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95",
+  "generation_config_sha256": "fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23",
+  "transformers_version": "4.57.0"
+}
