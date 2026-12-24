@@ -137,7 +137,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. Training
 
-[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) provides annotations for 258,045 training and 512 validation sessions. Request access to the [source motions and instruction recordings](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data), then [prepare the training data](docs/data.md#training-tensors) in `data/prepared`.
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) contains 258,045 training sessions and 512 validation sessions. [Prepare the training data](docs/data.md#training-tensors) from the repository root.
 
 This example uses eight GPUs on one machine. See the [appendix](https://arxiv.org/pdf/2612.33213#page=15) for the training setup used in the paper.
 

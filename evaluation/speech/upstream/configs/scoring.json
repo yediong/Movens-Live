@@ -47,11 +47,5 @@
   "hfd": {
     "pause_manifest": null
   },
-  "pipeline_root": "external/data_vqa_pipeline_1025/releases/hesitation_prefix_1030/code",
-  "pipeline_revision": "ea23de1ebf62e547b04d87cec81126e38a45ce8d",
-  "split": "test",
-  "native_constructor_cache": "external/native-constructor-val.pkl",
-  "startup_index_cache_dir": "artifacts/native_indexes",
-  "sources_dir": "artifacts/sources",
-  "source_data_root": "data/hfd_data"
+  "split": "test"
 }

@@ -16,26 +16,19 @@ python data/duplex/prepare.py example --split val
 
 ## 训练张量
 
-先按[安装和模型下载说明](README.zh-CN.md#1-安装)准备环境和基础模型，安装 FFmpeg，并申请[原始动作与指令录音](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data)的访问权限。预处理使用 Python 3.11 或 3.12，支持在 CPU 上运行。基础模型只需用到处理器文件。
+按[安装说明](README.zh-CN.md#1-安装)准备环境和基础模型，安装含 `ffprobe` 的 FFmpeg。预处理使用 Python 3.11 或 3.12，在 CPU 上运行，只需基础模型中的处理器文件。
 
-先各取一条训练和验证会话，检查整个数据流程。
+先各取一条训练和验证会话。[加载器](../movens_live/data/replay/)按时间对齐指令、动作和视频，再按训练配置生成张量。标注和[示例素材包](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex/tree/main)均可直接下载。
 
 ```bash
 python -m pip install -e '.[prepare]'
-hf auth login
 python scripts/prepare_data.py --limit 1 --output data/sample
 python scripts/check_release.py --data data/sample --limit 0
 ```
 
-[预处理脚本](../scripts/prepare_data.py)下载标注和所需的音视频分片，调用[会话重放程序](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d)还原动作和麦克风信号，再按训练配置生成张量。首次运行还会建立动作索引。下载和解压的素材可重复使用。若已有解压的音视频，可用 `--work` 指向包含 `dataset/` 的工作目录。
+当前版本提供全部标注和两条会话的示例素材。全量预处理还需要其余音视频和动作分片。
 
-全量转换前请先估算磁盘空间。音视频素材解压后约 78 GB，下载缓存、原始动作和输出张量另计。两条实测样本的张量文件约为 42 MiB 和 93 MiB。全量输出需要多 TB 空间。使用相同配置和输出目录重跑可复用已生成的会话。更换处理器或归一化参数时请另选输出目录。
-
-```bash
-python scripts/prepare_data.py --all --output data/prepared
-```
-
-训练和验证从下列目录读取会话。只加载可信来源的张量文件。
+训练和验证读取以下目录。
 
 ```text
 data/prepared/

@@ -137,7 +137,7 @@ python scripts/render.py --motion outputs/demo/motion.npy \
 
 ## 4. 训练
 
-[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 提供 258,045 条训练标注和 512 条验证标注。请先申请[原始动作与指令录音](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data)的访问权限，再按[数据准备指南](data.zh-CN.md#训练张量)生成 `data/prepared`。
+[Movens-Duplex](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex) 包含 258,045 条训练会话和 512 条验证会话。请按[数据准备指南](data.zh-CN.md#训练张量)生成训练数据。
 
 下方命令以单机八卡为例。论文实验使用的配置见[附录](https://arxiv.org/pdf/2612.33213#page=15)。
 

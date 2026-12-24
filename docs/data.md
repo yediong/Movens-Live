@@ -16,24 +16,17 @@ The public release contains 258,045 training and 512 validation sessions.
 
 ## Training tensors
 
-Follow the [installation and model download instructions](../README.md#1-install), install FFmpeg and request access to the [source motions and instruction recordings](https://huggingface.co/datasets/Tinghong-Ye22/hfd_data). Preparation runs on CPU with Python 3.11 or 3.12 and uses only the processor files from the backbone.
+Follow the [installation guide](../README.md#1-install) and install FFmpeg with `ffprobe`. Preparation runs on CPU with Python 3.11 or 3.12. It uses the processor files from the backbone.
 
-Start with one training session and one validation session.
+Run a small example first. The [loader](../movens_live/data/replay/) combines commands, motion and video for one training session and one validation session. Both use the same transforms as full training. The annotations and [starter archive](https://huggingface.co/datasets/Tinghong-Ye66/Movens-Duplex/tree/main) are public.
 
 ```bash
 python -m pip install -e '.[prepare]'
-hf auth login
 python scripts/prepare_data.py --limit 1 --output data/sample
 python scripts/check_release.py --data data/sample --limit 0
 ```
 
-The [preparation script](../scripts/prepare_data.py) downloads annotations and the required media shards. It uses the [session replay loader](https://huggingface.co/datasets/Tinghong-Ye22/data_vqa_pipeline_1025/tree/ea23de1ebf62e547b04d87cec81126e38a45ce8d) to reconstruct motion and microphone audio, then applies the training transforms. The first run also builds motion indexes. To reuse extracted media, set `--work` to the directory containing `dataset/`.
-
-Check disk space before preparing both splits. The extracted media alone takes about 78 GB. Allow additional space for download caches, source motion and tensors. The two sample tensor files measured about 42 MiB and 93 MiB. A full export requires multiple terabytes. Repeating the command reuses completed sessions. Choose a new output directory when changing the processor or normalization settings.
-
-```bash
-python scripts/prepare_data.py --all --output data/prepared
-```
+This snapshot includes the annotations and the two-session example. Full preparation requires the remaining media and motion archives.
 
 Training and validation read the following directory.
 
