@@ -111,7 +111,13 @@ class SpeechWorker:
                 )
             self.stream.synchronize()
 
-    def submit(self, cache, *, window, seconds):
+    def submit(self, cache, *, window, seconds, block_on_full=True):
+        """Queue a reply, returning False when a real-time caller reaches capacity."""
+        pending = [job for job in self.jobs if not job.done()]
+        if len(pending) >= 4 and not block_on_full:
+            # Keep admitted replies intact when there is no room for the new one.
+            return False
+
         from movens_live.runtime.native_streaming_speech import _clone_selected_cache
 
         submitted = time.monotonic()
@@ -136,9 +142,9 @@ class SpeechWorker:
         )
         ready = torch.cuda.Event()
         ready.record(torch.cuda.current_stream(self.model.device))
-        if len([f for f in self.jobs if not f.done()]) >= 4:
+        if len(pending) >= 4:
             try:
-                next((f for f in self.jobs if not f.done())).result()
+                pending[0].result()
             except IncompleteSpeechError:
                 pass
         ordinal = len(self.jobs)
@@ -155,6 +161,7 @@ class SpeechWorker:
                 token,
             )
         )
+        return True
 
     def _generate(self, snapshot, ready, ordinal, window, seconds, submitted, answer_model, token):
         from scipy.io import wavfile

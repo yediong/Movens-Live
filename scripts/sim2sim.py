@@ -44,6 +44,7 @@ def main():
         device="cuda:0",
         backbone=args.backbone,
         seed=args.seed,
+        realtime=True,
         speech_output=None if args.no_speech else output / "utterances",
     )
     events, plans, sent = [], [], []

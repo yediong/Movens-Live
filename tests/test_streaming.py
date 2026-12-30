@@ -1,3 +1,5 @@
+from concurrent.futures import Future
+
 import numpy as np
 import pytest
 
@@ -9,7 +11,7 @@ from movens_live.data.motion_repr40 import (
 )
 from movens_live.runtime.media import audio_packets
 from movens_live.runtime.rollout import ReplyDebounce, body_metrics
-from movens_live.runtime.speech_worker import schedule_speech
+from movens_live.runtime.speech_worker import SpeechWorker, schedule_speech
 
 
 def test_rtc_tail_survives_heading_change():
@@ -76,3 +78,20 @@ def test_metrics_reject_unaligned_lengths():
     with pytest.raises(ValueError, match="same shape"):
         body_metrics(motion, motion[:-1])
     assert all(x == 0 for x in body_metrics(motion, motion).values())
+
+
+def test_realtime_speech_submission_skips_full_queue(monkeypatch):
+    worker = SpeechWorker.__new__(SpeechWorker)
+    worker.jobs = [Future() for _ in range(4)]
+    assert worker.jobs[0].set_running_or_notify_cancel()
+    worker.cancellations = []
+
+    def unexpected_wait(*args, **kwargs):
+        pytest.fail("Submitting live speech must not wait for a pending job")
+
+    monkeypatch.setattr(worker.jobs[0], "result", unexpected_wait)
+    assert worker.submit(None, window=3, seconds=1.8, block_on_full=False) is False
+    assert len(worker.jobs) == 4
+    assert worker.jobs[0].running()
+    assert not any(job.cancelled() for job in worker.jobs)
+    assert worker.cancellations == []

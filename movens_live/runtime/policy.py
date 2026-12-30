@@ -32,6 +32,7 @@ class StreamingPolicy:
         backbone=None,
         seed=260127,
         speech_output=None,
+        realtime=False,
     ):
         self.config = load_config(Path(checkpoint) / "config.json")
         self.current = check_pose(initial_state).copy()
@@ -45,6 +46,7 @@ class StreamingPolicy:
         self.old_control, self.vision = None, None
         self.previous_actions = self.previous_origin = self.planned_motion = None
         self.debounce = ReplyDebounce()
+        self.realtime = realtime
         self.voice = None
         if speech_output is not None:
             from .speech_worker import SpeechWorker
@@ -100,8 +102,14 @@ class StreamingPolicy:
         control = int(condition.control_logits.argmax(-1).item())
         reply = float(self.model.reply_logits.softmax(-1)[0, 1])
         trigger = self.debounce.update(reply)
+        speech_queued = False
         if trigger and self.voice is not None:
-            self.voice.submit(self.cache, window=self.index, seconds=seconds)
+            speech_queued = self.voice.submit(
+                self.cache,
+                window=self.index,
+                seconds=seconds,
+                block_on_full=not self.realtime,
+            )
         if control == 1 and self.old_control != 1:
             self.progress = 0
             self.duration = max(
@@ -143,6 +151,7 @@ class StreamingPolicy:
             "behavior": ("listen", "motion", "idle")[control],
             "reply_probability": reply,
             "reply_trigger": trigger,
+            "speech_queued": speech_queued,
         }
 
     def finish(self):
